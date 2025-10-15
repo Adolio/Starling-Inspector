@@ -29,10 +29,13 @@ package ch.adolio.display.ui.inspector.entry
 		private var _getterFunc:Function;
 		private var _setterFunc:Function;
 		private var _isValueClampingEnabled:Boolean = true;
+
+		// value update options
+		private var _doUpdateValueOnSliderValueChanged:Boolean = true;
+		private var _doUpdateValueOnSliderInteractionEnded:Boolean = false;
 		private var _doUpdateValueOnTextInputValueChanged:Boolean = false;
 		private var _doUpdateValueOnTextInputFocusOut:Boolean = true;
 		private var _doUpdateValueOnTextInputEnterKeyPressed:Boolean = true;
-
 		private var _disableSliderChangeEventReaction:Boolean;
 		private var _disableTextInputChangeEventReaction:Boolean;
 
@@ -237,6 +240,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			// register to events
 			_slider.addEventListener(Event.CHANGE, onSliderValueChanged);
+			_slider.addEventListener(FeathersEventType.END_INTERACTION, onSliderInteractionEnded);
 			_valueTextInput.addEventListener(Event.CHANGE, onTextInputValueChanged);
 			_valueTextInput.addEventListener(FeathersEventType.FOCUS_IN, onValueTextInputFocusedIn);
 			_valueTextInput.addEventListener(FeathersEventType.FOCUS_OUT, onValueTextInputFocusedOut);
@@ -254,6 +258,7 @@ package ch.adolio.display.ui.inspector.entry
 			super.onRemovedFromStage(e);
 
 			_slider.removeEventListener(Event.CHANGE, onSliderValueChanged);
+			_slider.removeEventListener(FeathersEventType.END_INTERACTION, onSliderInteractionEnded);
 			_valueTextInput.removeEventListener(Event.CHANGE, onTextInputValueChanged);
 			_valueTextInput.removeEventListener(FeathersEventType.FOCUS_IN, onValueTextInputFocusedIn);
 			_valueTextInput.removeEventListener(FeathersEventType.FOCUS_OUT, onValueTextInputFocusedOut);
@@ -337,12 +342,25 @@ package ch.adolio.display.ui.inspector.entry
 			if (_disableSliderChangeEventReaction)
 				return;
 
+			updateValueFromSlider(_doUpdateValueOnSliderValueChanged);
+		}
+
+		private function onSliderInteractionEnded(e:Event):void
+		{
+			if (_disableSliderChangeEventReaction)
+				return;
+
+			updateValueFromSlider(_doUpdateValueOnSliderInteractionEnded);
+		}
+
+		private function updateValueFromSlider(doCallSetterFunc:Boolean):void
+		{
 			_value = _slider.value;
 			_disableTextInputChangeEventReaction = true;
 			_valueTextInput.text = formatNumber(_slider.value, _numberPrecision);
 			_disableTextInputChangeEventReaction = false;
 
-			if (_setterFunc)
+			if (doCallSetterFunc && _setterFunc)
 				_setterFunc(_value);
 		}
 
@@ -398,6 +416,56 @@ package ch.adolio.display.ui.inspector.entry
 		public function get valueTextInput():TextInput
 		{
 			return _valueTextInput;
+		}
+
+		public function get doUpdateValueOnSliderValueChanged():Boolean
+		{
+			return _doUpdateValueOnSliderValueChanged;
+		}
+
+		public function set doUpdateValueOnSliderValueChanged(value:Boolean):void
+		{
+			_doUpdateValueOnSliderValueChanged = value;
+		}
+
+		public function get doUpdateValueOnSliderInteractionEnded():Boolean
+		{
+			return _doUpdateValueOnSliderInteractionEnded;
+		}
+
+		public function set doUpdateValueOnSliderInteractionEnded(value:Boolean):void
+		{
+			_doUpdateValueOnSliderInteractionEnded = value;
+		}
+
+		public function get doUpdateValueOnTextInputValueChanged():Boolean
+		{
+			return _doUpdateValueOnTextInputValueChanged;
+		}
+
+		public function set doUpdateValueOnTextInputValueChanged(value:Boolean):void
+		{
+			_doUpdateValueOnTextInputValueChanged = value;
+		}
+
+		public function get doUpdateValueOnTextInputFocusOut():Boolean
+		{
+			return _doUpdateValueOnTextInputFocusOut;
+		}
+
+		public function set doUpdateValueOnTextInputFocusOut(value:Boolean):void
+		{
+			_doUpdateValueOnTextInputFocusOut = value;
+		}
+
+		public function get doUpdateValueOnTextInputEnterKeyPressed():Boolean
+		{
+			return _doUpdateValueOnTextInputEnterKeyPressed;
+		}
+
+		public function set doUpdateValueOnTextInputEnterKeyPressed(value:Boolean):void
+		{
+			_doUpdateValueOnTextInputEnterKeyPressed = value;
 		}
 
 		//---------------------------------------------------------------------
