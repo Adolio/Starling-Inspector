@@ -115,8 +115,25 @@ package ch.adolio.display.ui.inspector.test
 			assertLimits(rotationEntry, -180, 180, 5, "rotation");
 			Assert.equalsNumber(rotationEntry.getValue(), 90, EPSILON, "Rotation shown in degrees");
 
-			// metadata
+			// negative numbers: ten times the value on each side, to cross zero
+			assertLimits(findEntry("offset") as SliderInspectorEntry, -50, 50, 1, "offset");
+
+			// numbers which are not finite: default limits
+			assertLimits(findEntry("unknown") as SliderInspectorEntry, -100, 100, 2, "unknown");
+			assertLimits(findEntry("unlimited") as SliderInspectorEntry, -100, 100, 2, "unlimited");
+
+			// integers: whole steps, limits within the type range
+			assertLimits(findEntry("small") as SliderInspectorEntry, -15, 15, 1, "small");
+			var smallestEntry:SliderInspectorEntry = findEntry("smallest") as SliderInspectorEntry;
+			assertLimits(smallestEntry, int.MIN_VALUE, int.MAX_VALUE, Math.round((Number(int.MAX_VALUE) - int.MIN_VALUE) / 100), "smallest");
+			Assert.equalsNumber(smallestEntry.getValue(), int.MIN_VALUE, 0, "Smallest integer value");
+			var largestEntry:SliderInspectorEntry = findEntry("largest") as SliderInspectorEntry;
+			assertLimits(largestEntry, Math.round(uint.MAX_VALUE / 10), uint.MAX_VALUE, Math.round((uint.MAX_VALUE - Math.round(uint.MAX_VALUE / 10)) / 100), "largest");
+			Assert.equalsNumber(largestEntry.getValue(), uint.MAX_VALUE, 0, "Largest unsigned integer value");
+
+			// metadata, with inverted limits
 			assertLimits(findEntry("tuned") as SliderInspectorEntry, 1, 3, 0.5, "tuned");
+			assertLimits(findEntry("invertedTuned") as SliderInspectorEntry, 1, 3, 0.5, "invertedTuned");
 
 			// read-only accessor
 			var totalEntry:SliderInspectorEntry = findEntry("total") as SliderInspectorEntry;

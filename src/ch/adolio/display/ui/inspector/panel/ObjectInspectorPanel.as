@@ -354,9 +354,10 @@ package ch.adolio.display.ui.inspector.panel
 		{
 			var value:Number = _object[fieldName];
 
-			// guess best min, max
+			// guess best min, max & step
 			var min:Number = -100;
 			var max:Number = 100;
+			var step:Number;
 
 			// check for "alpha" keyword in fieldName
 			if (fieldName.toLowerCase().indexOf("alpha") != -1)
@@ -373,21 +374,21 @@ package ch.adolio.display.ui.inspector.panel
 			}
 			else
 			{
-				if (value != 0)
+				// from a tenth to ten times a positive value, default limits when zero or not finite
+				if (isFinite(value) && value > 0)
 				{
 					min = value / 10.0;
 					max = value * 10.0;
 				}
-
-				if (min > max)
+				// ten times a negative value on each side of zero, to let the value cross zero
+				else if (isFinite(value) && value < 0)
 				{
-					var temp:Number = max;
-					max = min;
-					min = max;
+					min = value * 10.0;
+					max = -value * 10.0;
 				}
 
 				// guess best step from min/max
-				var step:Number = (max - min) / 100.0;
+				step = (max - min) / 100.0;
 			}
 
 			// override guessed values with metadata
@@ -421,9 +422,9 @@ package ch.adolio.display.ui.inspector.panel
 				// invert min / max if needed
 				if (min > max)
 				{
-					temp = max;
-					max = min;
+					var temp:Number = min;
 					min = max;
+					max = temp;
 				}
 			}
 
@@ -475,10 +476,10 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function addIntEntry(fieldName:String, access:String):void
 		{
-			// guest min, max & step values
+			// guess min, max & step values: five times the value on each side of zero, within the type range
 			var value:int = _object[fieldName];
-			var min:int = -Math.abs(value) * 5.0;
-			var max:int = Math.abs(value) * 5.0;
+			var min:Number = Math.max(-Math.abs(value) * 5.0, int.MIN_VALUE);
+			var max:Number = Math.min(Math.abs(value) * 5.0, int.MAX_VALUE);
 
 			if (value == 0)
 			{
@@ -486,7 +487,7 @@ package ch.adolio.display.ui.inspector.panel
 				max = 100;
 			}
 
-			var step:Number = Math.round((max - min) / 100.0);
+			var step:Number = Math.max(Math.round((max - min) / 100.0), 1);
 
 			if (access == ACCESS_READ_ONLY)
 			{
@@ -519,10 +520,10 @@ package ch.adolio.display.ui.inspector.panel
 				return;
 			}
 
-			// guest min, max & step values
+			// guess min, max & step values: from a tenth to ten times the value, within the type range
 			var value:uint = _object[fieldName];
-			var min:uint = Math.round(value / 10.0);
-			var max:uint = value * 10.0;
+			var min:Number = Math.round(value / 10.0);
+			var max:Number = Math.min(value * 10.0, uint.MAX_VALUE);
 
 			if (value == 0)
 			{
@@ -530,7 +531,7 @@ package ch.adolio.display.ui.inspector.panel
 				max = 100;
 			}
 
-			var step:Number = Math.round((max - min) / 100.0);
+			var step:Number = Math.max(Math.round((max - min) / 100.0), 1);
 
 			if (access == ACCESS_READ_ONLY)
 			{

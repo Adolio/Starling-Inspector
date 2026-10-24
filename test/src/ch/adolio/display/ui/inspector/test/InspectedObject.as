@@ -25,15 +25,26 @@ package ch.adolio.display.ui.inspector.test
 		public var amount:uint = 50;
 		public var label:String = "label";
 
+		// numeric fields with special values
+		public var offset:Number = -5;
+		public var unknown:Number = NaN;
+		public var unlimited:Number = Infinity;
+		public var small:int = 3;
+		public var smallest:int = int.MIN_VALUE;
+		public var largest:uint = uint.MAX_VALUE;
+
 		// fields recognized by name
 		public var tintColor:uint = 0x336699;
 		public var blendMode:String = BlendMode.ADD;
 		public var alpha:Number = 0.5;
 		public var rotation:Number = Math.PI / 2;
 
-		// field with inspection metadata
+		// fields with inspection metadata
 		[Inspectable(min=1, max=3, step=0.5)]
 		public var tuned:Number = 2;
+
+		[Inspectable(min=3, max=1, step=0.5)]
+		public var invertedTuned:Number = 2;
 
 		// references
 		public var child:Object = new Object();
