@@ -14,7 +14,6 @@ package ch.adolio.display.ui.inspector.entry
 	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTexturesPickerPanel;
 	import feathers.controls.Button;
 	import feathers.controls.Label;
-	import flash.display.BitmapData;
 	import starling.assets.AssetManager;
 	import starling.display.Image;
 	import starling.events.Event;
@@ -157,11 +156,8 @@ package ch.adolio.display.ui.inspector.entry
 
 		private function createImage():void
 		{
-			if (_texture)
-				_texturePreview = new Image(_texture);
-			else
-				_texturePreview = new Image(Texture.fromBitmapData(new BitmapData(1, 1)));
-
+			// without texture, the preview is a plain square
+			_texturePreview = new Image(_texture);
 			_texturePreview.width = 24;
 			_texturePreview.height = 24;
 			addChild(_texturePreview);
