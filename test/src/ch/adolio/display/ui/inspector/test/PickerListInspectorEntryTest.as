@@ -71,6 +71,20 @@ package ch.adolio.display.ui.inspector.test
 				Assert.equalsInt(entry.pickerList.dataProvider.length, 2, "Updated items count");
 				Assert.equalsInt(entry.pickerList.selectedIndex, 1, "Selection after items update");
 				Assert.equalsInt(setterCalls, 2, "Setter calls after items update");
+
+				// refresh & programmatic selection use the updated items
+				value = "x";
+				entry.refresh();
+				Assert.equalsInt(entry.pickerList.selectedIndex, 0, "Refreshed selection after items update");
+				entry.setSelectedItem("y");
+				Assert.equalsInt(entry.pickerList.selectedIndex, 1, "Programmatic selection after items update");
+
+				// value without item: no selection, no setter call
+				value = "missing";
+				entry.refresh();
+				Assert.equalsInt(entry.pickerList.selectedIndex, -1, "No selection for a value without item");
+				entry.setSelectedItem("missing", false);
+				Assert.equalsInt(setterCalls, 2, "No setter call without selected item");
 			}
 			finally
 			{
@@ -81,6 +95,39 @@ package ch.adolio.display.ui.inspector.test
 			var readOnlyEntry:PickerListInspectorEntry = new PickerListInspectorEntry("Read-only", items, function():String { return "a"; });
 			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only entry disabled");
 			readOnlyEntry.dispose();
+
+			testObjectValues();
+		}
+
+		private function testObjectValues():void
+		{
+			var first:Object = new Object();
+			var second:Object = new Object();
+			var items:Array = [{ label:"None", value:null }, { label:"First", value:first }, { label:"Second", value:second }];
+			var value:Object = first;
+			var entry:PickerListInspectorEntry = new PickerListInspectorEntry("Objects", items,
+				function():Object { return value; },
+				function(item:Object):void { value = item.value; });
+
+			try
+			{
+				// initial selection, before any refresh
+				Assert.equalsInt(entry.pickerList.selectedIndex, 1, "Initial selection of an object value");
+
+				// items update
+				value = second;
+				entry.updateItems([{ label:"Second", value:second }, { label:"First", value:first }]);
+				Assert.equalsInt(entry.pickerList.selectedIndex, 0, "Selection of an object value after items update");
+
+				// null value
+				value = null;
+				entry.updateItems(items);
+				Assert.equalsInt(entry.pickerList.selectedIndex, 0, "Selection of a null value");
+			}
+			finally
+			{
+				entry.dispose();
+			}
 		}
 
 		private function testBlendMode():void

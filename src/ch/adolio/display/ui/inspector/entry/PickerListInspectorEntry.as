@@ -31,8 +31,8 @@ package ch.adolio.display.ui.inspector.entry
 		 * Constructor.
 		 *
 		 * <p>An item must be an `Object` and must look like: `{ label:"label", value:myObject }`.</p>
-		 * <p>Getter function must return a value.</p>
-		 * <p>Setter function must receive the item of type `Object`.</p>
+		 * <p>Getter function must return a value. The item of that value is selected, none when no item has it.</p>
+		 * <p>Setter function must receive the item of type `Object`. It is only called with a selected item.</p>
 		 */
 		public function PickerListInspectorEntry(title:String, items:Array, getterFunc:Function, setterFunc:Function = null)
 		{
@@ -52,16 +52,9 @@ package ch.adolio.display.ui.inspector.entry
 			_label.validate();
 			addChild(_label);
 
-			var selectedIndex:int = -1;
-			var value:String = getterFunc();
 			_itemsList = new ListCollection();
-			for (var i:uint = 0; i < items.length; ++i)
-			{
-				_itemsList.addItem( items[i] );
-
-				if (items[i].value == value)
-					selectedIndex = i;
-			}
+			for each (var item:Object in items)
+				_itemsList.addItem(item);
 
 			_pickerList = new PickerList();
 			_pickerList.styleName = InspectorConfiguration.STYLE_NAME_PICKER_LIST;
@@ -71,7 +64,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_pickerList.x = _label.x + _label.width + 5;
 			_pickerList.dataProvider = _itemsList;
-			_pickerList.selectedIndex = selectedIndex;
+			_pickerList.selectedIndex = findItemIndex(getterFunc());
 			_pickerList.isEnabled = _setterFunc;
 			_pickerList.validate();
 			addChild(_pickerList);
@@ -79,35 +72,39 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
+		/** Selects the item of a given value, none when no item has it. */
 		public function setSelectedItem(value:*, disableCallback:Boolean = true):void
 		{
 			_disableCallback = disableCallback;
-			for (var i:uint = 0; i < _items.length; ++i) {
-				if (_items[i].value == value) {
-					_pickerList.selectedIndex = i;
-					break;
-				}
-			}
+			_pickerList.selectedIndex = findItemIndex(value);
 			_disableCallback = false;
 		}
 
+		/** Replaces the items, then selects the item of the current value (none when no item has it) silently. */
 		public function updateItems(items:Array):void
 		{
 			_disableCallback = true;
 
+			_items = items;
 			_itemsList.removeAll();
+			for each (var item:Object in items)
+				_itemsList.addItem(item);
 
-			var selectedIndex:int = -1;
-			var value:String = _getterFunc();
-			for (var i:uint = 0; i < items.length; ++i)
-			{
-				_itemsList.addItem( items[i]);
-				if (items[i].value == value)
-					selectedIndex = i;
-			}
-			_pickerList.selectedIndex = selectedIndex;
+			_pickerList.selectedIndex = findItemIndex(_getterFunc());
 
 			_disableCallback = false;
+		}
+
+		/** Returns the index of the item of a given value, -1 when no item has it. */
+		private function findItemIndex(value:*):int
+		{
+			for (var i:int = 0; i < _items.length; ++i)
+			{
+				if (_items[i].value == value)
+					return i;
+			}
+
+			return -1;
 		}
 
 		public function get isEnabled():Boolean
@@ -142,7 +139,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		private function onPickerListValueChanged(e:Event):void
 		{
-			if (_setterFunc && !_disableCallback)
+			if (_setterFunc && !_disableCallback && _pickerList.selectedItem != null)
 				_setterFunc(_pickerList.selectedItem);
 		}
 
