@@ -130,41 +130,68 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		private function onComplete(e:flash.events.Event):void
 		{
-			// grab the loaded bitmap
-			var loadedBitmap:Bitmap = _loader.content as Bitmap;
+			// the file name without extension is the alias of the texture
+			var filename:String = new File(_loadingTexturePath).name;
+			importBitmap(_loader.content as Bitmap, filename.substr(0, filename.lastIndexOf('.')));
+		}
 
+		/**
+		 * Imports a bitmap as a texture of the asset manager, with the options of the panel, then closes the panel.
+		 *
+		 * <p>The import is refused, with the reason shown in the panel, when the bitmap size is not a power of two
+		 * while required, exceeds the maximum texture size, or when the asset manager already has a texture of that
+		 * alias.</p>
+		 *
+		 * @param bitmap The bitmap to import
+		 * @param alias The name of the texture in the asset manager
+		 * @return Whether the texture was imported
+		 */
+		public function importBitmap(bitmap:Bitmap, alias:String):Boolean
+		{
 			// reset error
-			_importErrorMessage = "";
-			_importErrorEntry.refresh();
+			showImportError("");
 
 			// check POT
-			if (_texturePot && (!isPowerOfTwo(loadedBitmap.width) || !isPowerOfTwo(loadedBitmap.height)))
+			if (_texturePot && (!isPowerOfTwo(bitmap.width) || !isPowerOfTwo(bitmap.height)))
 			{
-				_importErrorMessage = "ERROR: Texture size is not POT!";
-				_importErrorEntry.refresh();
-				return;
+				showImportError("ERROR: Texture size is not POT!");
+				return false;
 			}
 
 			// check size
-			if (loadedBitmap.width > Texture.maxSize || loadedBitmap.height > Texture.maxSize)
+			if (bitmap.width > Texture.maxSize || bitmap.height > Texture.maxSize)
 			{
-				_importErrorMessage = "ERROR: Texture size is too big! Max size: " + Texture.maxSize;
-				_importErrorEntry.refresh();
-				return;
+				showImportError("ERROR: Texture size is too big! Max size: " + Texture.maxSize);
+				return false;
 			}
 
-			// create a texture from the loaded bitmap
-			var texture:Texture = Texture.fromBitmap(loadedBitmap, _textureMipmaps, false, _textureScale, _textureFormat, _texturePot);
+			// check alias, since the asset manager disposes the texture an alias refers to when it is reused
+			if (_assetsManager.getTexture(alias) != null)
+			{
+				showImportError("ERROR: A texture named '" + alias + "' already exists!");
+				return false;
+			}
 
-			// register to resources controller
-			var textureFile:File = new File(_loadingTexturePath);
-			var filename:String = textureFile.name;
-			var filenameWithoutExtension:String = filename.substr(0, filename.lastIndexOf('.'));
-			_assetsManager.addAsset(filenameWithoutExtension, texture);
+			// create a texture from the bitmap & register it
+			var texture:Texture = Texture.fromBitmap(bitmap, _textureMipmaps, false, _textureScale, _textureFormat, _texturePot);
+			_assetsManager.addAsset(alias, texture);
 
 			// done
 			close();
-			textureImported.dispatch(texture, filenameWithoutExtension);
+			textureImported.dispatch(texture, alias);
+			return true;
+		}
+
+		/** The reason why the last import was refused, empty when it was not. */
+		public function get importErrorMessage():String
+		{
+			return _importErrorMessage;
+		}
+
+		private function showImportError(message:String):void
+		{
+			_importErrorMessage = message;
+			_importErrorEntry.refresh();
 		}
 
 		public static function isPowerOfTwo(x:uint):Boolean

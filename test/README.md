@@ -38,6 +38,7 @@ seconds fails.
   `FeathersEventType.ENTER` or `FOCUS_OUT` on a text input)
 - Feathers components are not validated on their own (the juggler does not advance): call `validate()` before checking
   a size that depends on a later validation
+- Test the texture importation through `AssetTextureImportPanel.importBitmap`: the file selection opens a native dialog
 - Keep loops out of `finally` blocks, in a method called from the block: the compiler can make a `finally` block
   containing a `for each` loop rethrow the loop index instead of the pending error
 
@@ -56,6 +57,7 @@ seconds fails.
 | `ObjectInspectorPanelTest` | Inspection of an object (title, panel added to the root layer), entry type of each kind of member (booleans, numbers, integers, strings, colors, blend modes, alpha, rotation, metadata, references, textures, read-only accessors), write-only accessors skipped, guessed limits (positive & negative numbers, numbers which are not finite, whole steps for integers, integers at the bounds of their type), metadata limits (inverted included), edits applied to the object (rotation in degrees), methods without parameter called, methods with parameters & ignored methods skipped, navigation to a referenced object, refresh, closing, bounds overlay of an inspected display object (below the panel, following the object, removed while the object or the panel is off stage, none for other objects), disposal while on stage (juggler & overlay released, new singleton created) |
 | `DisplayListInspectorPanelTest` | Tree items with & without the root, parents of nested items, ignore list applied on refresh, selected object inspected by the object inspector once on stage |
 | `InspectorTabPanelTest` | Tabs added, selected tab body shown on stage, tab selection, replacement of the selected & of another tab body |
+| `AssetTextureImportPanelTest` | Bitmap imported as a texture of the asset manager under its alias (notified, panel closed), importation refused for a taken alias (existing texture kept, error naming the alias, panel kept open) & for a size which is not a power of two while required |
 
 When fixing a bug, add a test reproducing it first.
 

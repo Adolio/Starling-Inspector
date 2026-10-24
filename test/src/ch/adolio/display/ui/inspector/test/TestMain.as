@@ -86,6 +86,7 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new ObjectInspectorPanelTest());
 			_testsRunner.addTest(new DisplayListInspectorPanelTest());
 			_testsRunner.addTest(new InspectorTabPanelTest());
+			_testsRunner.addTest(new AssetTextureImportPanelTest());
 		}
 
 		private function printResults(testsResult:TestsResult):void
