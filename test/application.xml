@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<application xmlns="http://ns.adobe.com/air/application/51.1">
+  <id>Starling-Inspector-Test</id>
+  <versionLabel>0.1</versionLabel>
+  <versionNumber>0.1</versionNumber>
+  <filename>Starling-Inspector-Test</filename>
+  <name>Starling-Inspector-Test</name>
+  <architecture>64</architecture>
+  <initialWindow>
+    <title>Starling-Inspector-Test</title>
+    <content>Starling-Inspector-Test.swf</content>
+    <systemChrome>standard</systemChrome>
+    <transparent>false</transparent>
+    <visible>false</visible>
+    <renderMode>direct</renderMode>
+    <depthAndStencil>true</depthAndStencil>
+  </initialWindow>
+  <supportedProfiles>desktop extendedDesktop</supportedProfiles>
+  <copyright>Copyright (c) 2023-2026 Aurelien Da Campo, All Rights Reserved.</copyright>
+</application>

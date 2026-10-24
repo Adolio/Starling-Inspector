@@ -1,0 +1,118 @@
+// =================================================================================================
+//
+//	Starling Inspector
+//	Copyright (c) 2023-2026 Aurelien Da Campo (Adolio), All Rights Reserved.
+//
+//	This program is free software. You can redistribute and/or modify it
+//	in accordance with the terms of the accompanying license agreement.
+//
+// =================================================================================================
+
+package ch.adolio.display.ui.inspector.test
+{
+	import ch.adolio.display.ui.inspector.InspectorConfiguration;
+	import ch.adolio.display.ui.inspector.panel.DisplayListInspectorPanel;
+	import ch.adolio.display.ui.inspector.panel.ObjectInspectorPanel;
+	import ch.adolio.test.Assert;
+	import ch.adolio.test.ITest;
+	import starling.display.Quad;
+	import starling.display.Sprite;
+
+	public class DisplayListInspectorPanelTest implements ITest
+	{
+		// scene
+		private var _scene:Sprite;
+		private var _container:Sprite;
+		private var _nestedQuad:Quad;
+		private var _quad:Quad;
+
+		public function execute():void
+		{
+			createScene();
+			try
+			{
+				testTreeWithRoot();
+				testTreeWithoutRoot();
+			}
+			finally
+			{
+				ObjectInspectorPanel.instance.close();
+				_scene.removeFromParent(true);
+			}
+		}
+
+		private function createScene():void
+		{
+			_scene = new Sprite();
+			_scene.name = "scene";
+
+			_container = new Sprite();
+			_container.name = "container";
+			_scene.addChild(_container);
+
+			_nestedQuad = new Quad(10, 10);
+			_nestedQuad.name = "nested quad";
+			_container.addChild(_nestedQuad);
+
+			_quad = new Quad(10, 10);
+			_quad.name = "quad";
+			_scene.addChild(_quad);
+
+			InspectorConfiguration.ROOT_LAYER.parent.addChildAt(_scene, 0);
+		}
+
+		private function testTreeWithRoot():void
+		{
+			var panel:DisplayListInspectorPanel = new DisplayListInspectorPanel(_scene, true);
+			try
+			{
+				Assert.isTrue(panel.title == "Display List Explorer", "Title: " + panel.title);
+
+				// tree items
+				var rootItem:Object = panel.findItemOfObject(_scene);
+				Assert.isNotNull(rootItem, "Root item");
+				Assert.isNull(rootItem.parent, "Root item without parent");
+				Assert.isTrue(rootItem.text == "scene [Sprite]", "Root item text: " + rootItem.text);
+
+				var nestedItem:Object = panel.findItemOfObject(_nestedQuad);
+				Assert.isNotNull(nestedItem, "Nested item");
+				Assert.isTrue(nestedItem.parent.displayObject == _container, "Nested item parent");
+				Assert.isTrue(nestedItem.parent.parent == rootItem, "Nested item grand parent");
+				Assert.isNotNull(panel.findItemOfObject(_quad), "Item of the second child");
+
+				// ignore list applied on refresh
+				panel.ignoreList.push(_quad);
+				panel.updateEntries();
+				Assert.isNull(panel.findItemOfObject(_quad), "Ignored object");
+				Assert.isNotNull(panel.findItemOfObject(_nestedQuad), "Other objects kept");
+
+				// selection inspects the object once the panel is on stage
+				InspectorConfiguration.ROOT_LAYER.addChild(panel);
+				panel.selectObject(_nestedQuad);
+				Assert.isTrue(ObjectInspectorPanel.instance.object == _nestedQuad, "Selected object inspected");
+			}
+			finally
+			{
+				panel.removeFromParent(true);
+			}
+		}
+
+		private function testTreeWithoutRoot():void
+		{
+			var panel:DisplayListInspectorPanel = new DisplayListInspectorPanel(_scene, false);
+			try
+			{
+				Assert.isNull(panel.findItemOfObject(_scene), "Root excluded");
+
+				var containerItem:Object = panel.findItemOfObject(_container);
+				Assert.isNotNull(containerItem, "Children of the root as top items");
+				Assert.isNull(containerItem.parent, "Top item without parent");
+				Assert.isNotNull(panel.findItemOfObject(_nestedQuad), "Nested item");
+			}
+			finally
+			{
+				panel.dispose();
+			}
+		}
+	}
+}

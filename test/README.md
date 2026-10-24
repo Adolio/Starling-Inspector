@@ -1,0 +1,65 @@
+# Test Project
+
+Automated tests of the library (`src`), run through `adl` without showing a window.
+
+The test framework lives in `src/ch/adolio/test` and stays independent of the library. The tests of the library live
+in `src/ch/adolio/display/ui/inspector/test`, where they are registered in `TestMain.as`, either as synchronous
+(`ITest`) or asynchronous (`ITestAsync`) tests. When adding, removing or extending a test, update the coverage below.
+
+## Running
+
+From the repository root, with `<air-sdk-path>` the path of an AIR SDK (51.1 or later, tested with 51.3):
+
+```powershell
+npx --yes asconfigc --sdk <air-sdk-path> --project test/asconfig.json --debug=true
+& "<air-sdk-path>/bin/adl.exe" test/bin/application.xml test/bin
+```
+
+The run prints `All N test(s) passed.` and exits with code 0, or 1 when a test fails. Build in debug mode
+(`--debug=true`): the stack traces of failures then give the file & line of the failed assertion.
+
+The tests need a GPU: `TestMain` starts Starling in the hidden window, since Feathers components need a Stage3D
+context to validate. Starling is never started, so nothing is rendered and the juggler does not advance. The Feathers
+`MinimalDesktopTheme` of the demo is applied, as the inspector relies on a theme to size its components.
+
+An uncaught error aborts the run with exit code 1. An asynchronous test which does not report its result within 10
+seconds fails.
+
+## Writing Tests
+
+- Add the panels & entries under `InspectorConfiguration.ROOT_LAYER`: entries only listen to their components while on
+  stage. Remove (and dispose) them at the end of the test, but never dispose the root layer itself: it holds the
+  `ObjectInspectorPanel` singleton, shared by all the tests
+- Close `ObjectInspectorPanel.instance` at the end of a test which inspects an object
+- Simulate the user through the components exposed by the entries (`slider`, `valueTextInput`, `check`, `pickerList`,
+  ...): set their value, or dispatch the event the entry listens to (`Event.TRIGGERED` on a button,
+  `FeathersEventType.ENTER` or `FOCUS_OUT` on a text input)
+- Feathers components are not validated on their own (the juggler does not advance): call `validate()` before checking
+  a size that depends on a later validation
+- Keep loops out of `finally` blocks, in a method called from the block: the compiler can make a `finally` block
+  containing a `for each` loop rethrow the loop index instead of the pending error
+
+## Coverage
+
+| Test | Covered behavior |
+|------|------------------|
+| `InspectionUtilsTest` | Object names (named & unnamed display objects, plain & packaged classes), null or empty strings, clamping (inclusive bounds), nested children lookup |
+| `ColorConversionTest` | RGB channels combination & extraction (alpha channel ignored), hexadecimal color text & its parsing |
+| `InspectorPanelTest` | Default & minimum sizes, title, entries added (width following the panel, inspector set), refresh of the entries, separators, entries removal & disposal, closing without disposal, disposal flag |
+| `SimpleEntriesTest` | Check, text input, label, action & object reference entries: initial value, user change applied, silent refresh & programmatic values, read-only entries disabled, untitled label, action called only while on stage, reference inspection request & disabled button without reference or request function |
+| `SliderInspectorEntryTest` | Initial value & range, slider change applied (immediately or not, depending on the option), silent programmatic value & refresh, typed value applied on enter & focus loss (or while typing, depending on the options), clamping of typed values (enabled & disabled), read-only entry, number precision from the range & explicit precision |
+| `PickerListInspectorEntryTest` | Initial selection, user selection applied with the whole item, silent refresh & programmatic selection, items update with selection from the current value, read-only entry, blend mode & texture smoothing entries applying the value |
+| `ColorInspectorEntryTest` | Initial color, silent programmatic color & refresh |
+| `ObjectInspectorPanelTest` | Inspection of an object (title, panel added to the root layer), entry type of each kind of member (booleans, numbers, integers, strings, colors, blend modes, alpha, rotation, metadata, references, textures, read-only accessors), write-only accessors skipped, guessed limits for positive values & metadata limits, edits applied to the object (rotation in degrees), methods without parameter called, methods with parameters & ignored methods skipped, navigation to a referenced object, refresh, closing, bounds overlay of an inspected display object |
+| `DisplayListInspectorPanelTest` | Tree items with & without the root, parents of nested items, ignore list applied on refresh, selected object inspected by the object inspector once on stage |
+| `InspectorTabPanelTest` | Tabs added, selected tab body shown on stage, tab selection, replacement of the selected & of another tab body |
+
+When fixing a bug, add a test reproducing it first.
+
+## Expected Logs
+
+`[Starling] Warning: invalid font size in 'PF Ronda Seven' font.` is expected: it comes from the bitmap font of the
+Feathers `MinimalDesktopTheme`.
+
+`Unsupported access for field 'writeOnly': writeonly` is expected, twice: `ObjectInspectorPanelTest` inspects an
+object with a write-only accessor, which the object inspector skips.

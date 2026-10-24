@@ -71,3 +71,7 @@ Don't forget to include dependencies (see below).
 - [Feathers UI (Starling)](https://github.com/feathersui/feathersui-starling) 4.x
 - [Adobe AIR SDK](https://airsdk.harman.com)
 - AS3 Signal (see `as3-signal.swc` in library folder)
+
+## 🧪 Tests
+
+The [test](./test/) folder holds the automated tests of the library, run headless with the AIR SDK. See its README for the commands & the covered behavior.

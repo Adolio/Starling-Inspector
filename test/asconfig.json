@@ -1,0 +1,26 @@
+{
+	"config": "air",
+	"mainClass": "ch.adolio.display.ui.inspector.test.TestMain",
+	"application": "application.xml",
+	"compilerOptions": {
+		"output": "bin/Starling-Inspector-Test.swf",
+		"library-path": [
+			"../libs",
+			"../demo/libs/MinimalDesktopTheme.swc"
+		],
+		"source-path": [
+			"src",
+			"../src"
+		],
+		"keep-as3-metadata": [
+			"Inspectable"
+		],
+		"swf-version": 51,
+		"default-background-color": "#000000",
+		"default-frame-rate": 60,
+		"default-size": {
+			"width": 800,
+			"height": 480
+		}
+	}
+}

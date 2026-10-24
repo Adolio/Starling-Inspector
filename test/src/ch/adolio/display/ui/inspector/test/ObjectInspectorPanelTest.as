@@ -1,0 +1,277 @@
+// =================================================================================================
+//
+//	Starling Inspector
+//	Copyright (c) 2023-2026 Aurelien Da Campo (Adolio), All Rights Reserved.
+//
+//	This program is free software. You can redistribute and/or modify it
+//	in accordance with the terms of the accompanying license agreement.
+//
+// =================================================================================================
+
+package ch.adolio.display.ui.inspector.test
+{
+	import ch.adolio.display.shape.BorderedRectangle;
+	import ch.adolio.display.ui.inspector.InspectorConfiguration;
+	import ch.adolio.display.ui.inspector.entry.ActionInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.BlendModeInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.InspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.ObjectReferenceInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.TextureInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.ObjectInspectorPanel;
+	import ch.adolio.test.Assert;
+	import ch.adolio.test.ITest;
+	import feathers.events.FeathersEventType;
+	import starling.display.DisplayObject;
+	import starling.display.DisplayObjectContainer;
+	import starling.display.Quad;
+	import starling.display.Sprite;
+	import starling.events.Event;
+	import starling.textures.Texture;
+
+	public class ObjectInspectorPanelTest implements ITest
+	{
+		private static const EPSILON:Number = 1e-9;
+
+		private var _panel:ObjectInspectorPanel;
+		private var _object:InspectedObject;
+
+		public function execute():void
+		{
+			_panel = ObjectInspectorPanel.instance;
+			_object = new InspectedObject();
+			_object.texture = Texture.fromColor(2, 2, 0xff0000);
+
+			try
+			{
+				_panel.object = _object;
+
+				testInspection();
+				testEntriesTypes();
+				testGuessedLimits();
+				testEditing();
+				testMethods();
+				testReferences();
+				testRefresh();
+				testClosing();
+				testDisplayObjectOverlay();
+			}
+			finally
+			{
+				_panel.close();
+				_object.texture.dispose();
+			}
+		}
+
+		private function testInspection():void
+		{
+			Assert.isTrue(_panel.object == _object, "Inspected object");
+			Assert.isTrue(_panel.parent == InspectorConfiguration.ROOT_LAYER, "Panel added to the root layer");
+			Assert.isTrue(_panel.title == "[InspectedObject]", "Title: " + _panel.title);
+		}
+
+		private function testEntriesTypes():void
+		{
+			assertEntryType("flag", CheckInspectorEntry);
+			assertEntryType("ratio", SliderInspectorEntry);
+			assertEntryType("count", SliderInspectorEntry);
+			assertEntryType("amount", SliderInspectorEntry);
+			assertEntryType("label", TextInputInspectorEntry);
+			assertEntryType("tintColor", ColorInspectorEntry);
+			assertEntryType("blendMode", BlendModeInspectorEntry);
+			assertEntryType("alpha", SliderInspectorEntry);
+			assertEntryType("rotation", SliderInspectorEntry);
+			assertEntryType("tuned", SliderInspectorEntry);
+			assertEntryType("child", ObjectReferenceInspectorEntry);
+			assertEntryType("missing", ObjectReferenceInspectorEntry);
+			assertEntryType("texture", TextureInspectorEntry);
+			assertEntryType("total", SliderInspectorEntry);
+
+			// write-only accessors are not supported
+			Assert.isNull(findEntry("writeOnly"), "Write-only accessor skipped");
+		}
+
+		private function testGuessedLimits():void
+		{
+			// numbers: a tenth & ten times the value, without clamping
+			var ratioEntry:SliderInspectorEntry = findEntry("ratio") as SliderInspectorEntry;
+			assertLimits(ratioEntry, 0.2, 20, 0.198, "ratio");
+			Assert.isFalse(ratioEntry.isValueClampingEnabled, "Guessed limits not clamped");
+
+			// integers: five times the value on each side
+			assertLimits(findEntry("count") as SliderInspectorEntry, -100, 100, 2, "count");
+
+			// unsigned integers: a tenth & ten times the value
+			assertLimits(findEntry("amount") as SliderInspectorEntry, 5, 500, 5, "amount");
+
+			// alpha
+			assertLimits(findEntry("alpha") as SliderInspectorEntry, 0, 1, 0.05, "alpha");
+
+			// rotation in degrees
+			var rotationEntry:SliderInspectorEntry = findEntry("rotation") as SliderInspectorEntry;
+			assertLimits(rotationEntry, -180, 180, 5, "rotation");
+			Assert.equalsNumber(rotationEntry.getValue(), 90, EPSILON, "Rotation shown in degrees");
+
+			// metadata
+			assertLimits(findEntry("tuned") as SliderInspectorEntry, 1, 3, 0.5, "tuned");
+
+			// read-only accessor
+			var totalEntry:SliderInspectorEntry = findEntry("total") as SliderInspectorEntry;
+			Assert.isFalse(totalEntry.isEnabled, "Read-only accessor disabled");
+			Assert.equalsNumber(totalEntry.getValue(), 4, EPSILON, "Read-only accessor value");
+		}
+
+		private function testEditing():void
+		{
+			(findEntry("flag") as CheckInspectorEntry).check.isSelected = false;
+			Assert.isFalse(_object.flag, "Boolean applied");
+
+			var ratioEntry:SliderInspectorEntry = findEntry("ratio") as SliderInspectorEntry;
+			ratioEntry.valueTextInput.text = "4";
+			ratioEntry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+			Assert.equalsNumber(_object.ratio, 4, EPSILON, "Number applied");
+
+			var countEntry:SliderInspectorEntry = findEntry("count") as SliderInspectorEntry;
+			countEntry.valueTextInput.text = "-30";
+			countEntry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+			Assert.equalsInt(_object.count, -30, "Integer applied");
+
+			(findEntry("label") as TextInputInspectorEntry).textInput.text = "changed";
+			Assert.isTrue(_object.label == "changed", "String applied: " + _object.label);
+
+			// rotation set in degrees, stored in radians
+			(findEntry("rotation") as SliderInspectorEntry).slider.value = -45;
+			Assert.equalsNumber(_object.rotation, -Math.PI / 4, EPSILON, "Rotation applied in radians");
+
+			// recognized fields
+			Assert.equalsInt((findEntry("tintColor") as ColorInspectorEntry).getColor(), 0x336699, "Color value");
+			Assert.isTrue((findEntry("blendMode") as BlendModeInspectorEntry).pickerList.selectedItem.value == _object.blendMode, "Blend mode value");
+		}
+
+		private function testMethods():void
+		{
+			Assert.isNotNull(findActionEntry("Call doAction()"), "Method without parameter");
+			Assert.isNull(findActionEntry("Call doActionWith()"), "Method with parameters skipped");
+			Assert.isNull(findActionEntry("Call dispose()"), "Ignored method skipped");
+
+			findActionEntry("Call doAction()").actionButton.dispatchEventWith(Event.TRIGGERED);
+			Assert.equalsInt(_object.actionCalls, 1, "Method called");
+		}
+
+		private function testReferences():void
+		{
+			Assert.isFalse((findEntry("missing") as ObjectReferenceInspectorEntry).inspectButton.isEnabled, "Null reference not inspectable");
+
+			// navigation to a referenced object
+			(findEntry("child") as ObjectReferenceInspectorEntry).inspectButton.dispatchEventWith(Event.TRIGGERED);
+			Assert.isTrue(_panel.object == _object.child, "Referenced object inspected");
+			Assert.isTrue(_panel.title == "[Object]", "Referenced object title: " + _panel.title);
+
+			_panel.object = _object;
+			Assert.isTrue(_panel.object == _object, "Object inspected again");
+		}
+
+		private function testRefresh():void
+		{
+			_object.ratio = 7;
+			_object.flag = true;
+			_panel.updateEntries();
+			Assert.equalsNumber((findEntry("ratio") as SliderInspectorEntry).getValue(), 7, EPSILON, "Refreshed number");
+			Assert.isTrue((findEntry("flag") as CheckInspectorEntry).check.isSelected, "Refreshed boolean");
+		}
+
+		private function testClosing():void
+		{
+			_panel.close();
+			Assert.isNull(_panel.object, "No object after closing");
+			Assert.isNull(_panel.parent, "Panel removed after closing");
+			Assert.equalsInt(_panel.body.entries.length, 0, "Entries removed after closing");
+		}
+
+		private function testDisplayObjectOverlay():void
+		{
+			var scene:Sprite = new Sprite();
+			var quad:Quad = new Quad(40, 30);
+			quad.x = 10;
+			quad.y = 20;
+			scene.addChild(quad);
+			InspectorConfiguration.ROOT_LAYER.parent.addChildAt(scene, 0);
+
+			try
+			{
+				_panel.object = quad;
+
+				// bounds of the object in the root layer space
+				var overlay:BorderedRectangle = findChildOfType(InspectorConfiguration.ROOT_LAYER, BorderedRectangle) as BorderedRectangle;
+				Assert.isNotNull(overlay, "Overlay added to the root layer");
+				Assert.equalsNumber(overlay.x, 10, EPSILON, "Overlay x");
+				Assert.equalsNumber(overlay.y, 20, EPSILON, "Overlay y");
+				Assert.equalsNumber(overlay.width, 40, EPSILON, "Overlay width");
+				Assert.equalsNumber(overlay.height, 30, EPSILON, "Overlay height");
+				Assert.isFalse(overlay.touchable, "Overlay not touchable");
+
+				_panel.close();
+				Assert.isNull(overlay.parent, "Overlay removed after closing");
+			}
+			finally
+			{
+				_panel.close();
+				scene.removeFromParent(true);
+			}
+		}
+
+		//---------------------------------------------------------------------
+		//-- Helpers
+		//---------------------------------------------------------------------
+
+		private function findEntry(title:String):InspectorEntry
+		{
+			for each (var entry:DisplayObject in _panel.body.entries)
+			{
+				if (entry is InspectorEntry && (entry as InspectorEntry).title == title)
+					return entry as InspectorEntry;
+			}
+
+			return null;
+		}
+
+		private function findActionEntry(label:String):ActionInspectorEntry
+		{
+			for each (var entry:DisplayObject in _panel.body.entries)
+			{
+				if (entry is ActionInspectorEntry && (entry as ActionInspectorEntry).actionButton.label == label)
+					return entry as ActionInspectorEntry;
+			}
+
+			return null;
+		}
+
+		private function assertEntryType(title:String, type:Class):void
+		{
+			var entry:InspectorEntry = findEntry(title);
+			Assert.isNotNull(entry, "Entry '" + title + "' found");
+			Assert.isTrue(entry is type, "Entry '" + title + "' type: " + entry);
+		}
+
+		private static function assertLimits(entry:SliderInspectorEntry, min:Number, max:Number, step:Number, title:String):void
+		{
+			Assert.equalsNumber(entry.slider.minimum, min, EPSILON, "Minimum of '" + title + "'");
+			Assert.equalsNumber(entry.slider.maximum, max, EPSILON, "Maximum of '" + title + "'");
+			Assert.equalsNumber(entry.slider.step, step, EPSILON, "Step of '" + title + "'");
+		}
+
+		private static function findChildOfType(container:DisplayObjectContainer, type:Class):DisplayObject
+		{
+			for (var i:int = 0; i < container.numChildren; i++)
+			{
+				if (container.getChildAt(i) is type)
+					return container.getChildAt(i);
+			}
+
+			return null;
+		}
+	}
+}
