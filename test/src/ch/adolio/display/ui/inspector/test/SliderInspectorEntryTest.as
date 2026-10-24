@@ -41,6 +41,8 @@ package ch.adolio.display.ui.inspector.test
 				testProgrammaticValue();
 				testTextInput();
 				testClamping();
+				testInvalidText();
+				testUnchangedText();
 			}
 			finally
 			{
@@ -157,6 +159,73 @@ package ch.adolio.display.ui.inspector.test
 			Assert.equalsNumber(_entry.getValue(), 5, EPSILON, "Entry value not clamped");
 			Assert.equalsNumber(_entry.slider.value, 1, EPSILON, "Slider stays within its range");
 			_entry.isValueClampingEnabled = true;
+		}
+
+		private function testInvalidText():void
+		{
+			_value = 0.5;
+			_entry.refresh();
+			var setterCalls:int = _setterCalls;
+
+			// invalid committed texts rejected, current value shown again
+			for each (var text:String in ["-", "1.2.3", "--5", ".", ""])
+			{
+				_entry.valueTextInput.text = text;
+				_entry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+				Assert.equalsNumber(_value, 0.5, 0, "Invalid text '" + text + "' not applied on enter");
+				Assert.equalsNumber(_entry.getValue(), 0.5, 0, "Entry value kept after invalid text '" + text + "'");
+				Assert.isTrue(_entry.valueTextInput.text == "0.5", "Current value shown after invalid text '" + text + "' on enter: " + _entry.valueTextInput.text);
+
+				_entry.valueTextInput.text = text;
+				_entry.valueTextInput.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+				Assert.equalsNumber(_value, 0.5, 0, "Invalid text '" + text + "' not applied on focus out");
+				Assert.isTrue(_entry.valueTextInput.text == "0.5", "Current value shown after invalid text '" + text + "' on focus out: " + _entry.valueTextInput.text);
+			}
+
+			Assert.equalsInt(_setterCalls, setterCalls, "No setter call for invalid texts");
+
+			// invalid texts kept while typing, to let the user go on typing
+			_entry.doUpdateValueOnTextInputValueChanged = true;
+			_entry.valueTextInput.text = "-";
+			Assert.equalsNumber(_value, 0.5, 0, "Invalid text not applied while typing");
+			Assert.isTrue(_entry.valueTextInput.text == "-", "Invalid text kept while typing: " + _entry.valueTextInput.text);
+			_entry.valueTextInput.text = "0.7";
+			Assert.equalsNumber(_value, 0.7, EPSILON, "Valid text applied while typing");
+			_entry.doUpdateValueOnTextInputValueChanged = false;
+		}
+
+		private function testUnchangedText():void
+		{
+			// the shown text is rounded
+			_value = 0.1234;
+			_entry.refresh();
+			Assert.isTrue(_entry.valueTextInput.text == "0.123", "Rounded text: " + _entry.valueTextInput.text);
+			var setterCalls:int = _setterCalls;
+
+			// committing the shown text does not apply its rounded value
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+			Assert.equalsNumber(_value, 0.1234, 0, "Value kept when committing the shown text");
+			Assert.equalsInt(_setterCalls, setterCalls, "No setter call when committing the shown text");
+
+			// same after a slider change
+			_entry.slider.value = 0.3;
+			setterCalls = _setterCalls;
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+			Assert.equalsInt(_setterCalls, setterCalls, "No setter call when committing the text shown by the slider");
+
+			// a committed value applied once
+			_entry.valueTextInput.text = "0.5";
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+			Assert.equalsNumber(_value, 0.5, EPSILON, "Committed value applied");
+			Assert.equalsInt(_setterCalls, setterCalls + 1, "Committed value applied once");
+
+			// a clamped value shown as applied
+			_entry.valueTextInput.text = "5";
+			_entry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+			Assert.equalsNumber(_value, 1, EPSILON, "Clamped value applied");
+			Assert.isTrue(_entry.valueTextInput.text == "1", "Clamped value shown: " + _entry.valueTextInput.text);
 		}
 
 		private function testReadOnly():void

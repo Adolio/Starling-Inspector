@@ -39,6 +39,9 @@ package ch.adolio.display.ui.inspector.entry
 		private var _disableSliderChangeEventReaction:Boolean;
 		private var _disableTextInputChangeEventReaction:Boolean;
 
+		// last text shown by the entry
+		private var _shownText:String;
+
 		private var _sliderExtraRightPadding:Number = 5;
 
 		// options
@@ -96,7 +99,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_valueTextInput = new TextInput();
 			_valueTextInput.styleName = InspectorConfiguration.STYLE_NAME_TEXT_INPUT;
-			_valueTextInput.text = formatNumber(_slider.value, _numberPrecision);
+			showValue(_slider.value);
 
 			if (!isNaN(_preferredHeight) && _preferredHeight > 0)
 				_valueTextInput.height = _preferredHeight;
@@ -141,6 +144,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_disableTextInputChangeEventReaction = disableCallback;
 			_valueTextInput.text = formatNumber(value, _numberPrecision);
+			_shownText = _valueTextInput.text;
 			_disableTextInputChangeEventReaction = false;
 		}
 
@@ -195,19 +199,55 @@ package ch.adolio.display.ui.inspector.entry
 			return (Math.round(value * pow) / pow).toString();
 		}
 
-		private function updateValueFromTextInput():void
+		/** Shows a value in the text input, without reacting to the text change. */
+		private function showValue(value:Number):void
 		{
-			// get value from text input
-			_value = Number(_valueTextInput.text);
+			_disableTextInputChangeEventReaction = true;
+			_valueTextInput.text = formatNumber(value, _numberPrecision);
+			_shownText = _valueTextInput.text;
+			_disableTextInputChangeEventReaction = false;
+		}
+
+		/**
+		 * Applies the value of the text input.
+		 *
+		 * <p>A committed text (enter key or focus loss) is ignored when the user did not edit it, since it shows a
+		 * rounded value, and replaced by the current value when it is not a number. A text which is not a number
+		 * while typing is kept, to let the user go on typing.</p>
+		 *
+		 * @param isCommitted Whether the user committed the text, rather than still typing it
+		 */
+		private function updateValueFromTextInput(isCommitted:Boolean):void
+		{
+			var text:String = _valueTextInput.text;
+
+			// ignore a committed text that the user did not edit
+			if (isCommitted && text == _shownText)
+				return;
+
+			// reject a text which is not a number (an empty text included)
+			var value:Number = text.length > 0 ? Number(text) : NaN;
+			if (isNaN(value))
+			{
+				if (isCommitted)
+					showValue(_value);
+
+				return;
+			}
 
 			// clamp value (if enabled)
-			if (_isValueClampingEnabled)
-				_value = InspectionUtils.clamp(_value, _slider.minimum, _slider.maximum);
+			_value = _isValueClampingEnabled ? InspectionUtils.clamp(value, _slider.minimum, _slider.maximum) : value;
 
 			// update slider component silently
 			_disableSliderChangeEventReaction = true;
 			_slider.value = _value;
 			_disableSliderChangeEventReaction = false;
+
+			// show the applied value once committed, keep the typed text otherwise
+			if (isCommitted)
+				showValue(_value);
+			else
+				_shownText = text;
 
 			// call callback
 			if (_setterFunc)
@@ -356,9 +396,7 @@ package ch.adolio.display.ui.inspector.entry
 		private function updateValueFromSlider(doCallSetterFunc:Boolean):void
 		{
 			_value = _slider.value;
-			_disableTextInputChangeEventReaction = true;
-			_valueTextInput.text = formatNumber(_slider.value, _numberPrecision);
-			_disableTextInputChangeEventReaction = false;
+			showValue(_value);
 
 			if (doCallSetterFunc && _setterFunc)
 				_setterFunc(_value);
@@ -371,7 +409,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			// update value
 			if (_doUpdateValueOnTextInputValueChanged)
-				updateValueFromTextInput();
+				updateValueFromTextInput(false);
 		}
 
 		private function onValueTextInputFocusedIn(e:Event):void
@@ -384,14 +422,14 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			// update value
 			if (_doUpdateValueOnTextInputFocusOut)
-				updateValueFromTextInput();
+				updateValueFromTextInput(true);
 		}
 
 		private function onValueTextInputEnterKeyPressed(e:Event):void
 		{
 			// update value
 			if (_doUpdateValueOnTextInputEnterKeyPressed)
-				updateValueFromTextInput();
+				updateValueFromTextInput(true);
 		}
 
 		override public function refresh():void
