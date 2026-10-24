@@ -28,9 +28,11 @@ seconds fails.
 ## Writing Tests
 
 - Add the panels & entries under `InspectorConfiguration.ROOT_LAYER`: entries only listen to their components while on
-  stage. Remove (and dispose) them at the end of the test, but never dispose the root layer itself: it holds the
-  `ObjectInspectorPanel` singleton, shared by all the tests
+  stage. Remove (and dispose) them at the end of the test, but never dispose the root layer itself: it is shared by
+  all the tests
 - Close `ObjectInspectorPanel.instance` at the end of a test which inspects an object
+- The juggler does not advance: call `advanceTime` on an animated panel (`ObjectInspectorPanel`) to run one frame of
+  its updates
 - Simulate the user through the components exposed by the entries (`slider`, `valueTextInput`, `check`, `pickerList`,
   ...): set their value, or dispatch the event the entry listens to (`Event.TRIGGERED` on a button,
   `FeathersEventType.ENTER` or `FOCUS_OUT` on a text input)
@@ -50,7 +52,7 @@ seconds fails.
 | `SliderInspectorEntryTest` | Initial value & range, slider change applied (immediately or not, depending on the option), silent programmatic value & refresh, typed value applied on enter & focus loss (or while typing, depending on the options), clamping of typed values (enabled & disabled), texts which are not a number rejected when committed (current value shown again) & kept while typing, committed text left unedited not applied (rounded value kept), committed value applied once & shown as applied (clamping included), read-only entry, number precision from the range & explicit precision |
 | `PickerListInspectorEntryTest` | Initial selection, user selection applied with the whole item, silent refresh & programmatic selection, items update with selection from the current value, refresh & programmatic selection using the updated items, no selection & no setter call for a value without item, object & null values, read-only entry, blend mode & texture smoothing entries applying the value |
 | `ColorInspectorEntryTest` | Initial color, silent programmatic color & refresh |
-| `ObjectInspectorPanelTest` | Inspection of an object (title, panel added to the root layer), entry type of each kind of member (booleans, numbers, integers, strings, colors, blend modes, alpha, rotation, metadata, references, textures, read-only accessors), write-only accessors skipped, guessed limits (positive & negative numbers, numbers which are not finite, whole steps for integers, integers at the bounds of their type), metadata limits (inverted included), edits applied to the object (rotation in degrees), methods without parameter called, methods with parameters & ignored methods skipped, navigation to a referenced object, refresh, closing, bounds overlay of an inspected display object |
+| `ObjectInspectorPanelTest` | Inspection of an object (title, panel added to the root layer), entry type of each kind of member (booleans, numbers, integers, strings, colors, blend modes, alpha, rotation, metadata, references, textures, read-only accessors), write-only accessors skipped, guessed limits (positive & negative numbers, numbers which are not finite, whole steps for integers, integers at the bounds of their type), metadata limits (inverted included), edits applied to the object (rotation in degrees), methods without parameter called, methods with parameters & ignored methods skipped, navigation to a referenced object, refresh, closing, bounds overlay of an inspected display object (below the panel, following the object, removed while the object or the panel is off stage, none for other objects), disposal while on stage (juggler & overlay released, new singleton created) |
 | `DisplayListInspectorPanelTest` | Tree items with & without the root, parents of nested items, ignore list applied on refresh, selected object inspected by the object inspector once on stage |
 | `InspectorTabPanelTest` | Tabs added, selected tab body shown on stage, tab selection, replacement of the selected & of another tab body |
 

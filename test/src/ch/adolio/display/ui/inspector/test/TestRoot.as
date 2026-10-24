@@ -18,7 +18,7 @@ package ch.adolio.display.ui.inspector.test
 	 * Starling root of the test application.
 	 *
 	 * <p>It holds the inspector root layer shared by all the tests. A test removes the panels & entries it adds to
-	 * it, and never disposes the layer: the object inspector singleton lives in it.</p>
+	 * it, and never disposes the layer.</p>
 	 */
 	public class TestRoot extends Sprite
 	{

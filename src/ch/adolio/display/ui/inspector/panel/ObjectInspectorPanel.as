@@ -80,6 +80,8 @@ package ch.adolio.display.ui.inspector.panel
 
 		// singleton
 		private static var _instance:ObjectInspectorPanel;
+
+		/** Shared object inspector, created at the first access, and again at the first access after its disposal. */
 		static public function get instance():ObjectInspectorPanel
 		{
 			if (_instance == null)
@@ -173,6 +175,29 @@ package ch.adolio.display.ui.inspector.panel
 			object = null;
 
 			super.close();
+		}
+
+		/** Releases the inspected objects. A disposed singleton is replaced by a new panel at the next access. */
+		override public function dispose():void
+		{
+			// the panel is not removed from the stage when disposed through an ancestor
+			Starling.juggler.remove(this);
+
+			// the overlay is not a child of the panel
+			if (_boundsIndicator)
+			{
+				_boundsIndicator.removeFromParent(true);
+				_boundsIndicator = null;
+			}
+
+			// release the inspected objects
+			_object = null;
+			_objectStack.length = 0;
+
+			if (_instance == this)
+				_instance = null;
+
+			super.dispose();
 		}
 
 		private function refreshBackButton():void
@@ -711,6 +736,7 @@ package ch.adolio.display.ui.inspector.panel
 			super.onAddedToStage(e);
 
 			Starling.juggler.add(this);
+			updateInspectionOverlay();
 
 			_backButton.addEventListener(Event.TRIGGERED, onBackButtonTriggered);
 		}
@@ -720,6 +746,7 @@ package ch.adolio.display.ui.inspector.panel
 			super.onRemovedFromStage(e);
 
 			Starling.juggler.remove(this);
+			removeInspectionOverlay();
 
 			_backButton.removeEventListener(Event.TRIGGERED, onBackButtonTriggered);
 		}
@@ -739,18 +766,13 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function updateInspectionOverlay():void
 		{
-			if (!_object)
-				return;
-
-			if (!(_object is DisplayObject))
-				return;
-
-			// find the bounds in the root layer space
+			// overlay only for a display object on stage
 			var displayObject:DisplayObject = _object as DisplayObject;
-
-			// handle display object not added to the stage
-			if (!displayObject.stage)
+			if (!displayObject || !displayObject.stage)
+			{
+				removeInspectionOverlay();
 				return;
+			}
 
 			// instantiate bounds indicator
 			if (!_boundsIndicator)
@@ -764,6 +786,7 @@ package ch.adolio.display.ui.inspector.panel
 				_boundsIndicator.borderAlpha = InspectorConfiguration.INSPECTED_OBJECT_BOUNDS_BORDER_ALPHA;
 			}
 
+			// find the bounds in the root layer space
 			try
 			{
 				displayObject.getBounds(InspectorConfiguration.ROOT_LAYER, _objectBounds);
@@ -775,21 +798,23 @@ package ch.adolio.display.ui.inspector.panel
 			catch (error:Error)
 			{
 				trace("Failed to setup the inspection overlay.");
+				removeInspectionOverlay();
 				return;
 			}
 
-			// add the bound indicator in the root layer
-			InspectorConfiguration.ROOT_LAYER.addChild(_boundsIndicator);
+			// add the bound indicator at the bottom of the root layer, below the panels
+			if (_boundsIndicator.parent != InspectorConfiguration.ROOT_LAYER)
+				InspectorConfiguration.ROOT_LAYER.addChildAt(_boundsIndicator, 0);
+		}
+
+		private function removeInspectionOverlay():void
+		{
+			if (_boundsIndicator)
+				_boundsIndicator.removeFromParent();
 		}
 
 		public function advanceTime(time:Number):void
 		{
-			if (!_object)
-				return;
-
-			if (!(_object is DisplayObject))
-				return;
-
 			updateInspectionOverlay();
 		}
 	}

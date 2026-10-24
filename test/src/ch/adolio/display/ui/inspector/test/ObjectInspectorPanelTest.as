@@ -25,6 +25,7 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import feathers.events.FeathersEventType;
+	import starling.core.Starling;
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
 	import starling.display.Quad;
@@ -58,10 +59,13 @@ package ch.adolio.display.ui.inspector.test
 				testRefresh();
 				testClosing();
 				testDisplayObjectOverlay();
+				testDisposal();
 			}
 			finally
 			{
-				_panel.close();
+				if (!_panel.isDisposed)
+					_panel.close();
+
 				_object.texture.dispose();
 			}
 		}
@@ -229,6 +233,33 @@ package ch.adolio.display.ui.inspector.test
 				Assert.equalsNumber(overlay.width, 40, EPSILON, "Overlay width");
 				Assert.equalsNumber(overlay.height, 30, EPSILON, "Overlay height");
 				Assert.isFalse(overlay.touchable, "Overlay not touchable");
+				assertOverlayBelowPanel(overlay, "after inspection");
+
+				// the overlay follows the object, below the panel
+				quad.x = 50;
+				_panel.advanceTime(0);
+				Assert.equalsNumber(overlay.x, 50, EPSILON, "Overlay x after the object moved");
+				assertOverlayBelowPanel(overlay, "after an update");
+
+				// hidden while the object is off stage
+				quad.removeFromParent();
+				_panel.advanceTime(0);
+				Assert.isNull(overlay.parent, "Overlay removed while the object is off stage");
+				scene.addChild(quad);
+				_panel.advanceTime(0);
+				Assert.isTrue(overlay.parent == InspectorConfiguration.ROOT_LAYER, "Overlay back with the object");
+
+				// removed with the panel, back with it
+				_panel.removeFromParent();
+				Assert.isNull(overlay.parent, "Overlay removed with the panel");
+				InspectorConfiguration.ROOT_LAYER.addChild(_panel);
+				Assert.isTrue(overlay.parent == InspectorConfiguration.ROOT_LAYER, "Overlay back with the panel");
+				assertOverlayBelowPanel(overlay, "after the panel is back");
+
+				// no overlay for an object which is not a display object
+				_panel.object = _object;
+				Assert.isNull(overlay.parent, "No overlay for other objects");
+				_panel.object = quad;
 
 				_panel.close();
 				Assert.isNull(overlay.parent, "Overlay removed after closing");
@@ -237,6 +268,36 @@ package ch.adolio.display.ui.inspector.test
 			{
 				_panel.close();
 				scene.removeFromParent(true);
+			}
+		}
+
+		private function testDisposal():void
+		{
+			var quad:Quad = new Quad(10, 10);
+			InspectorConfiguration.ROOT_LAYER.parent.addChildAt(quad, 0);
+
+			try
+			{
+				_panel.object = quad;
+				var overlay:BorderedRectangle = findChildOfType(InspectorConfiguration.ROOT_LAYER, BorderedRectangle) as BorderedRectangle;
+
+				// disposal while on stage, as through an ancestor
+				_panel.dispose();
+				_panel.removeFromParent();
+				Assert.isFalse(Starling.juggler.contains(_panel), "Disposed panel no longer animated");
+				Assert.isNull(overlay.parent, "Overlay removed with the disposed panel");
+
+				// a new panel replaces the disposed singleton
+				var newPanel:ObjectInspectorPanel = ObjectInspectorPanel.instance;
+				Assert.isFalse(newPanel == _panel, "New singleton after disposal");
+				Assert.isFalse(newPanel.isDisposed, "New singleton not disposed");
+				newPanel.object = quad;
+				Assert.isTrue(newPanel.object == quad && newPanel.parent == InspectorConfiguration.ROOT_LAYER, "New singleton inspecting");
+				newPanel.close();
+			}
+			finally
+			{
+				quad.removeFromParent(true);
 			}
 		}
 
@@ -278,6 +339,12 @@ package ch.adolio.display.ui.inspector.test
 			Assert.equalsNumber(entry.slider.minimum, min, EPSILON, "Minimum of '" + title + "'");
 			Assert.equalsNumber(entry.slider.maximum, max, EPSILON, "Maximum of '" + title + "'");
 			Assert.equalsNumber(entry.slider.step, step, EPSILON, "Step of '" + title + "'");
+		}
+
+		private function assertOverlayBelowPanel(overlay:DisplayObject, context:String):void
+		{
+			var layer:DisplayObjectContainer = InspectorConfiguration.ROOT_LAYER;
+			Assert.isTrue(layer.getChildIndex(overlay) < layer.getChildIndex(_panel), "Overlay below the panel " + context);
 		}
 
 		private static function findChildOfType(container:DisplayObjectContainer, type:Class):DisplayObject
