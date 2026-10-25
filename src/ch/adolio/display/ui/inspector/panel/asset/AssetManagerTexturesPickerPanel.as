@@ -16,6 +16,11 @@ package ch.adolio.display.ui.inspector.panel.asset
 	import starling.assets.AssetManager;
 	import starling.textures.Texture;
 
+	/**
+	 * Picker of a texture among the textures of an asset manager.
+	 *
+	 * <p>A picker is made for one selection: closing it, by the user or once a texture is selected, disposes it.</p>
+	 */
 	public class AssetManagerTexturesPickerPanel extends InspectorPanel
 	{
 		private var _assetsManager:AssetManager;
@@ -72,6 +77,20 @@ package ch.adolio.display.ui.inspector.panel.asset
 		{
 			textureSelected.dispatch(texture, textureAlias);
 			close();
+		}
+
+		/** Always disposes the panel. */
+		override public function close(dispose:Boolean = false):void
+		{
+			super.close(true);
+		}
+
+		override public function dispose():void
+		{
+			// release the listeners of the selection
+			textureSelected.removeAll();
+
+			super.dispose();
 		}
 
 		//---------------------------------------------------------------------

@@ -173,11 +173,11 @@ package ch.adolio.display.ui.inspector.panel
 			body.sortEntriesAlphabetically();
 		}
 
-		override public function close():void
+		override public function close(dispose:Boolean = false):void
 		{
 			object = null;
 
-			super.close();
+			super.close(dispose);
 		}
 
 		/** Releases the inspected objects. A disposed singleton is replaced by a new panel at the next access. */

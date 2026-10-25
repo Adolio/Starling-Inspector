@@ -13,6 +13,8 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
 	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.SeparatorInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.DefaultInspectorBody;
+	import ch.adolio.display.ui.inspector.panel.InspectorBody;
 	import ch.adolio.display.ui.inspector.panel.InspectorPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
@@ -37,6 +39,33 @@ package ch.adolio.display.ui.inspector.test
 			Assert.isTrue(panel.isDisposed, "Panel disposed");
 
 			testHeightFromContent();
+			testBodyReplacement();
+		}
+
+		private function testBodyReplacement():void
+		{
+			var panel:InspectorPanel = new InspectorPanel();
+			var defaultBody:InspectorBody = panel.body;
+			var givenBody:InspectorBody = new DefaultInspectorBody(panel);
+			var otherBody:InspectorBody = new DefaultInspectorBody(panel);
+			DisposalProbe.watch(defaultBody);
+			DisposalProbe.watch(givenBody);
+
+			try
+			{
+				// the body created by the panel is disposed when replaced
+				panel.body = givenBody;
+				Assert.isTrue(DisposalProbe.isDisposed(defaultBody), "Default body disposed when replaced");
+
+				// a given body is left to its owner
+				panel.body = otherBody;
+				Assert.isFalse(DisposalProbe.isDisposed(givenBody), "Given body not disposed when replaced");
+			}
+			finally
+			{
+				panel.removeFromParent(true);
+				givenBody.dispose();
+			}
 		}
 
 		private function testHeightFromContent():void
@@ -127,6 +156,13 @@ package ch.adolio.display.ui.inspector.test
 			panel.close();
 			Assert.isNull(panel.parent, "Panel closed");
 			Assert.isFalse(panel.isDisposed, "Closing does not dispose");
+
+			// closing with disposal
+			var otherPanel:InspectorPanel = new InspectorPanel();
+			InspectorConfiguration.ROOT_LAYER.addChild(otherPanel);
+			otherPanel.close(true);
+			Assert.isNull(otherPanel.parent, "Panel closed with disposal");
+			Assert.isTrue(otherPanel.isDisposed, "Panel disposed when closed with disposal");
 		}
 	}
 }

@@ -82,9 +82,7 @@ package ch.adolio.display.ui.inspector.test
 			}
 			finally
 			{
-				var shownBody:InspectorBody = panel.body;
 				panel.removeFromParent(true);
-				disposeBodiesExcept(Vector.<InspectorBody>([shortBody, tallBody, otherBody]), shownBody);
 			}
 		}
 
@@ -121,9 +119,7 @@ package ch.adolio.display.ui.inspector.test
 			}
 			finally
 			{
-				var shownBody:InspectorBody = panel.body;
 				panel.removeFromParent(true);
-				disposeBodiesExcept(Vector.<InspectorBody>([firstBody, secondBody, replacingBody]), shownBody);
 			}
 		}
 
@@ -132,16 +128,6 @@ package ch.adolio.display.ui.inspector.test
 			var body:InspectorBody = new DefaultInspectorBody(panel);
 			body.addEntry(new CheckInspectorEntry("Flag", function():Boolean { return true; }, function(value:Boolean):void {}));
 			return body;
-		}
-
-		private static function disposeBodiesExcept(bodies:Vector.<InspectorBody>, shownBody:InspectorBody):void
-		{
-			// the panel only disposes the body it shows
-			for each (var body:InspectorBody in bodies)
-			{
-				if (body != shownBody)
-					body.dispose();
-			}
 		}
 
 		private function testTabs():void
@@ -180,29 +166,36 @@ package ch.adolio.display.ui.inspector.test
 			otherPanel.selectedTabIndex = 1;
 			InspectorConfiguration.ROOT_LAYER.addChild(otherPanel);
 			Assert.isTrue(otherPanel.body == secondBody, "Tab selected before stage addition shown");
+
+			// the panel disposes all its tab bodies, shown or not
+			DisposalProbe.watch(firstBody);
+			DisposalProbe.watch(secondBody);
 			otherPanel.removeFromParent(true);
-			firstBody.dispose();
+			Assert.isTrue(DisposalProbe.isDisposed(firstBody), "Hidden tab body disposed with the panel");
+			Assert.isTrue(DisposalProbe.isDisposed(secondBody), "Shown tab body disposed with the panel");
 		}
 
 		private function testBodiesReplacement():void
 		{
-			// replacing the selected tab body
+			// replacing the selected tab body disposes it
+			DisposalProbe.watch(_bodies[1]);
 			_panel.replaceTabBody(_bodies[1], _bodies[2]);
 			Assert.isTrue(_panel.body == _bodies[2], "Replacing body of the selected tab shown");
 			Assert.isNull(_bodies[1].parent, "Replaced body hidden");
+			Assert.isTrue(DisposalProbe.isDisposed(_bodies[1]), "Replaced body of the selected tab disposed");
 
-			// replacing another tab body
+			// replacing another tab body disposes it
+			DisposalProbe.watch(_bodies[0]);
 			_panel.replaceTabBody(_bodies[0], _bodies[3]);
 			Assert.isTrue(_panel.body == _bodies[2], "Selected tab body kept");
+			Assert.isTrue(DisposalProbe.isDisposed(_bodies[0]), "Replaced body of another tab disposed");
 			_panel.tabBar.selectedIndex = 0;
 			Assert.isTrue(_panel.body == _bodies[3], "Replacing body shown when its tab is selected");
 		}
 
 		private function disposePanel():void
 		{
-			var shownBody:InspectorBody = _panel.body;
 			_panel.removeFromParent(true);
-			disposeBodiesExcept(_bodies, shownBody);
 		}
 	}
 }

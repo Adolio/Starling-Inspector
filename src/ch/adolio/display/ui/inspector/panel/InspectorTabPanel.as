@@ -45,8 +45,17 @@ package ch.adolio.display.ui.inspector.panel
 			_tabBar.validate();
 		}
 
+		/** Disposes the panel with all its tab bodies, shown or not. */
 		override public function dispose():void
 		{
+			// the hidden tab bodies, the shown one being disposed with the children
+			for (var i:int = 0; i < _tabBar.dataProvider.length; i++)
+			{
+				var tabBody:InspectorBody = _tabBar.dataProvider.getItemAt(i).body;
+				if (tabBody != _body)
+					tabBody.dispose();
+			}
+
 			// dispose parent
 			super.dispose();
 
@@ -71,7 +80,11 @@ package ch.adolio.display.ui.inspector.panel
 			body = null;
 		}
 
-		/** Adds a tab showing a given body, and returns the body. The first tab added is selected. */
+		/**
+		 * Adds a tab showing a given body, and returns the body. The first tab added is selected.
+		 *
+		 * <p>The panel owns the body: it disposes it when the body is replaced or when the panel is disposed.</p>
+		 */
 		public function addTab(id:String, body:InspectorBody):InspectorBody
 		{
 			// create new tab
@@ -112,6 +125,7 @@ package ch.adolio.display.ui.inspector.panel
 			_tabBar.selectedIndex = value;
 		}
 
+		/** Replaces the body of a tab, and disposes the replaced body. */
 		public function replaceTabBody(previousBody:InspectorBody, newBody:InspectorBody):void
 		{
 			var selectedIndex:int = _tabBar.selectedIndex;
@@ -122,12 +136,16 @@ package ch.adolio.display.ui.inspector.panel
 				var item:Object = _tabBar.dataProvider.getItemAt(i);
 				if (item.body == previousBody)
 				{
-					// update environment item
+					// update tab item
 					_tabBar.dataProvider.setItemAt({ label:item.label, body:newBody }, i);
 
 					// update active body if selected index was the replaced body
 					if (selectedIndex == i)
 						body = newBody;
+
+					// the panel owns its tab bodies
+					if (previousBody != newBody)
+						previousBody.dispose();
 
 					// follow the content
 					if (_isHeightFromContent)

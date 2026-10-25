@@ -199,13 +199,13 @@ package ch.adolio.display.ui.inspector.panel
 			close();
 		}
 
-		override public function close():void
+		override public function close(dispose:Boolean = false):void
 		{
 			// remove entry event listeners
 			if (_entry)
 				_entry.removeEventListener(Event.REMOVED_FROM_STAGE, onEntryRemovedFromStage);
 
-			super.close();
+			super.close(dispose);
 		}
 
 		//---------------------------------------------------------------------

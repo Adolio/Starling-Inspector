@@ -28,6 +28,11 @@ package ch.adolio.display.ui.inspector.panel.asset
 	import starling.events.Event;
 	import starling.textures.Texture;
 
+	/**
+	 * Importation of an image file as a texture of an asset manager.
+	 *
+	 * <p>The panel is made for one importation: closing it, by the user or once a texture is imported, disposes it.</p>
+	 */
 	public class AssetTextureImportPanel extends InspectorPanel
 	{
 		private var _assetsManager:AssetManager;
@@ -176,10 +181,27 @@ package ch.adolio.display.ui.inspector.panel.asset
 			var texture:Texture = Texture.fromBitmap(bitmap, _textureMipmaps, false, _textureScale, _textureFormat, _texturePot);
 			_assetsManager.addAsset(alias, texture);
 
-			// done
-			close();
+			// done, notified before the panel is closed & disposed
 			textureImported.dispatch(texture, alias);
+			close();
 			return true;
+		}
+
+		/** Always disposes the panel. */
+		override public function close(dispose:Boolean = false):void
+		{
+			super.close(true);
+		}
+
+		override public function dispose():void
+		{
+			// stop a loading in progress & release the listeners of the importation
+			if (_loader)
+				_loader.contentLoaderInfo.removeEventListener(flash.events.Event.COMPLETE, onComplete);
+
+			textureImported.removeAll();
+
+			super.dispose();
 		}
 
 		/** The reason why the last import was refused, empty when it was not. */

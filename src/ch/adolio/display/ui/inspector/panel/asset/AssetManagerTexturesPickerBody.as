@@ -109,14 +109,39 @@ package ch.adolio.display.ui.inspector.panel.asset
 			updateListOfTextures();
 		}
 
+		override public function dispose():void
+		{
+			// close the import panel opened from this body
+			if (_importPanel && !_importPanel.isDisposed)
+				_importPanel.close();
+
+			_importPanel = null;
+
+			// the items go back to the pool rather than being disposed
+			releaseItems();
+			textureSelected.removeAll();
+
+			super.dispose();
+		}
+
+		/** Removes the items in use & moves them back to the pool, without the listeners of this body. */
+		private function releaseItems():void
+		{
+			_scrollContainer.removeChildren();
+			_selectedItem = null;
+
+			while (_itemsInUse.length > 0)
+			{
+				var item:AssetManagerTextureListItem = _itemsInUse.pop();
+				item.selected.removeAll();
+				_itemsPool.push(item);
+			}
+		}
+
 		private function updateListOfTextures():void
 		{
 			// remove all items
-			_scrollContainer.removeChildren();
-
-			// move all used items in the cache
-			while (_itemsInUse.length > 0)
-				_itemsPool.push(_itemsInUse.pop());
+			releaseItems();
 
 			// check minimum character in filter input
 			if (_searchInput.text.length < MIN_FILTER_CHARACTERS)
@@ -221,8 +246,8 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		private function onImportButtonTriggered(e:starling.events.Event):void
 		{
-			// create import panel
-			if (!_importPanel)
+			// create import panel, again once the previous one is closed (closing disposes it)
+			if (!_importPanel || _importPanel.isDisposed)
 			{
 				_importPanel = new AssetTextureImportPanel(_assetsManager, _powerOfTwoTexturesOnly);
 				_importPanel.x = _inspector.x + _inspector.width + InspectorConfiguration.COMPONENTS_PADDING;

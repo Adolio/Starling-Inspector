@@ -55,10 +55,13 @@ package ch.adolio.display.ui.inspector.test
 				Assert.isTrue(_importedAliases.join() == "bush", "Importation notified: " + _importedAliases.join());
 				Assert.isTrue(panel.importErrorMessage == "", "No error: " + panel.importErrorMessage);
 				Assert.isNull(panel.parent, "Panel closed after importation");
+				Assert.isTrue(panel.isDisposed, "Panel disposed after importation");
 			}
 			finally
 			{
-				panel.removeFromParent(true);
+				if (!panel.isDisposed)
+					panel.removeFromParent(true);
+
 				bitmapData.dispose();
 			}
 		}
@@ -78,6 +81,7 @@ package ch.adolio.display.ui.inspector.test
 				Assert.isTrue(panel.importErrorMessage.indexOf("tree") != -1, "Error naming the alias: " + panel.importErrorMessage);
 				Assert.isTrue(_importedAliases.join() == "", "No importation notified: " + _importedAliases.join());
 				Assert.isNotNull(panel.parent, "Panel kept open");
+				Assert.isFalse(panel.isDisposed, "Panel kept usable");
 			}
 			finally
 			{

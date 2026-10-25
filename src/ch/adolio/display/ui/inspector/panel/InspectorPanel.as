@@ -51,6 +51,7 @@ package ch.adolio.display.ui.inspector.panel
 		protected var _bodyContainer:Sprite;
 		protected var _vLayout:VerticalLayout;
 		protected var _body:InspectorBody;
+		private var _defaultBody:InspectorBody;
 
 		// footer
 		protected var _footer:Sprite;
@@ -115,7 +116,7 @@ package ch.adolio.display.ui.inspector.panel
 			addChild(_bodyContainer);
 
 			// default body
-			_body = new DefaultInspectorBody(this);
+			_body = _defaultBody = new DefaultInspectorBody(this);
 			_bodyContainer.addChild(_body);
 
 			// footer
@@ -193,6 +194,7 @@ package ch.adolio.display.ui.inspector.panel
 			_bodyContainer = null;
 			_vLayout = null;
 			_body = null;
+			_defaultBody = null;
 			_footer = null;
 			_footerBackground = null;
 			_sideGrabOffset = null;
@@ -221,9 +223,14 @@ package ch.adolio.display.ui.inspector.panel
 			_titleLabel.text = value;
 		}
 
-		public function close():void
+		/**
+		 * Removes the panel from its parent.
+		 *
+		 * @param dispose Whether to dispose the panel as well, when it is not meant to be shown again
+		 */
+		public function close(dispose:Boolean = false):void
 		{
-			removeFromParent();
+			removeFromParent(dispose);
 		}
 
 		/**
@@ -441,8 +448,20 @@ package ch.adolio.display.ui.inspector.panel
 			return _body;
 		}
 
+		/**
+		 * Replaces the body shown by the panel.
+		 *
+		 * <p>A body which is set stays owned by its creator: the panel does not dispose it when it is replaced. The
+		 * default body created by the panel is disposed once replaced.</p>
+		 */
 		public function set body(body:InspectorBody):void
 		{
+			if (_defaultBody && _defaultBody != body)
+			{
+				_defaultBody.removeFromParent(true);
+				_defaultBody = null;
+			}
+
 			_body = body;
 
 			_bodyContainer.removeChildren();
