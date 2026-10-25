@@ -58,7 +58,9 @@ package ch.adolio.display.ui.inspector.test
 				testReferences();
 				testRefresh();
 				testClosing();
+				testNoObject();
 				testDisplayObjectOverlay();
+				testOtherPanel();
 				testDisposal();
 			}
 			finally
@@ -212,6 +214,38 @@ package ch.adolio.display.ui.inspector.test
 			Assert.equalsInt(_panel.body.entries.length, 0, "Entries removed after closing");
 		}
 
+		private function testNoObject():void
+		{
+			// inspecting no object hides the panel
+			_panel.object = _object;
+			_panel.object = null;
+			Assert.isNull(_panel.object, "No object inspected");
+			Assert.isNull(_panel.parent, "Panel hidden without object");
+			Assert.isTrue(_panel.title == "", "No title without object: " + _panel.title);
+			Assert.equalsInt(_panel.body.entries.length, 0, "No entries without object");
+		}
+
+		private function testOtherPanel():void
+		{
+			var otherPanel:ObjectInspectorPanel = new ObjectInspectorPanel();
+			try
+			{
+				// another panel shows itself, not the singleton
+				otherPanel.object = _object;
+				Assert.isTrue(otherPanel.parent == InspectorConfiguration.ROOT_LAYER, "Other panel shown");
+				Assert.isNull(_panel.parent, "Singleton not shown by another panel");
+
+				// navigation to a referenced object stays in the other panel
+				(findEntryIn(otherPanel, "child") as ObjectReferenceInspectorEntry).inspectButton.dispatchEventWith(Event.TRIGGERED);
+				Assert.isTrue(otherPanel.object == _object.child, "Referenced object inspected by the other panel");
+				Assert.isNull(_panel.object, "Singleton not inspecting the referenced object");
+			}
+			finally
+			{
+				otherPanel.removeFromParent(true);
+			}
+		}
+
 		private function testDisplayObjectOverlay():void
 		{
 			var scene:Sprite = new Sprite();
@@ -307,7 +341,12 @@ package ch.adolio.display.ui.inspector.test
 
 		private function findEntry(title:String):InspectorEntry
 		{
-			for each (var entry:DisplayObject in _panel.body.entries)
+			return findEntryIn(_panel, title);
+		}
+
+		private static function findEntryIn(panel:ObjectInspectorPanel, title:String):InspectorEntry
+		{
+			for each (var entry:DisplayObject in panel.body.entries)
 			{
 				if (entry is InspectorEntry && (entry as InspectorEntry).title == title)
 					return entry as InspectorEntry;

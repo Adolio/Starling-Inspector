@@ -114,9 +114,9 @@ package ch.adolio.display.ui.inspector.panel
 		}
 
 		/**
-		 * Inspects a given object.
+		 * Inspects a given object, & shows the panel in the root layer.
 		 *
-		 * @param value The object to inspect
+		 * @param value The object to inspect, <code>null</code> to clear the panel & hide it
 		 * @param resetStack Reset the stack (breadcrumb navigation)
 		 * @param stackPreviousObject Stack the object to enable the back button and return to the previous object
 		 */
@@ -148,22 +148,25 @@ package ch.adolio.display.ui.inspector.panel
 
 				// update overlay
 				updateInspectionOverlay();
+
+				// force stage re-addition to perform checks
+				if (parent != null)
+					removeFromParent();
+
+				// setup & add to stage
+				InspectorConfiguration.ROOT_LAYER.addChild(this);
 			}
 			else
 			{
 				// reset title
 				title = "";
 
-				// dispoes all entries
+				// dispose all entries
 				_body.removeEntries(true);
-			}
 
-			// force stage re-addition to perfom checks
-			if (parent != null)
+				// nothing to show without object
 				removeFromParent();
-
-			// setup & add to stage
-			InspectorConfiguration.ROOT_LAYER.addChild(ObjectInspectorPanel.instance);
+			}
 
 			// reset stack
 			refreshBackButton();
@@ -688,7 +691,7 @@ package ch.adolio.display.ui.inspector.panel
 				function():void
 				{
 					if (_object[fieldName] != null)
-						ObjectInspectorPanel.instance.inspect(_object[fieldName], false, true);
+						inspect(_object[fieldName], false, true);
 				})
 			);
 		}
@@ -700,7 +703,7 @@ package ch.adolio.display.ui.inspector.panel
 				function():void
 				{
 					if (object != null)
-						ObjectInspectorPanel.instance.inspect(object, false, true);
+						inspect(object, false, true);
 				})
 			);
 		}

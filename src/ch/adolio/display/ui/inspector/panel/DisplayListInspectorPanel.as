@@ -31,6 +31,7 @@ package ch.adolio.display.ui.inspector.panel
 
 		// state
 		protected var _isInitialized:Boolean;
+		private var _isRefreshingTree:Boolean;
 
 		/** Used to ignore certain objects from the tree. */
 		public var ignoreList:Vector.<DisplayObject> = new Vector.<DisplayObject>();
@@ -96,11 +97,14 @@ package ch.adolio.display.ui.inspector.panel
 				}
 			}
 
+			// replace the tree content & re-select previously selected object, leaving the object inspector as it is
+			_isRefreshingTree = true;
 			_tree.dataProvider = dataProvider;
 
-			// re-select previously selected object
 			if (selectedDisplayObject)
 				selectObject(selectedDisplayObject);
+
+			_isRefreshingTree = false;
 		}
 
 		private function buildEntriesRecursively(displayObject:DisplayObject, item:Object):void
@@ -217,6 +221,10 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function onSelectedItemChanged(event:Event):void
 		{
+			// selection changes of a refresh are not choices of the user
+			if (_isRefreshingTree)
+				return;
+
 			// nothing selected
 			if (_tree.selectedItem == null)
 			{

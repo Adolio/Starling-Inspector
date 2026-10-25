@@ -63,7 +63,7 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testTreeWithRoot():void
 		{
-			var panel:DisplayListInspectorPanel = new DisplayListInspectorPanel(_scene, true);
+			var panel:TestDisplayListPanel = new TestDisplayListPanel(_scene, true);
 			try
 			{
 				Assert.isTrue(panel.title == "Display List Explorer", "Title: " + panel.title);
@@ -90,6 +90,18 @@ package ch.adolio.display.ui.inspector.test
 				InspectorConfiguration.ROOT_LAYER.addChild(panel);
 				panel.selectObject(_nestedQuad);
 				Assert.isTrue(ObjectInspectorPanel.instance.object == _nestedQuad, "Selected object inspected");
+
+				// a refresh keeps the selection & the inspection, navigation included
+				var style:Object = _nestedQuad.style;
+				ObjectInspectorPanel.instance.inspect(style, false, true);
+				panel.updateEntries();
+				Assert.isTrue(panel.tree.selectedItem.displayObject == _nestedQuad, "Selection kept after a refresh");
+				Assert.isTrue(ObjectInspectorPanel.instance.object == style, "Inspection kept after a refresh");
+
+				// deselection closes the object inspector
+				panel.tree.selectedItem = null;
+				Assert.isNull(ObjectInspectorPanel.instance.object, "No object inspected after deselection");
+				Assert.isNull(ObjectInspectorPanel.instance.parent, "Object inspector hidden after deselection");
 			}
 			finally
 			{
@@ -114,5 +126,23 @@ package ch.adolio.display.ui.inspector.test
 				panel.dispose();
 			}
 		}
+	}
+}
+
+import ch.adolio.display.ui.inspector.panel.DisplayListInspectorPanel;
+import feathers.controls.Tree;
+import starling.display.DisplayObjectContainer;
+
+/** Display list panel exposing its tree to select items. */
+class TestDisplayListPanel extends DisplayListInspectorPanel
+{
+	public function TestDisplayListPanel(root:DisplayObjectContainer, includeRoot:Boolean)
+	{
+		super(root, includeRoot);
+	}
+
+	public function get tree():Tree
+	{
+		return _tree;
 	}
 }
