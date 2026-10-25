@@ -217,6 +217,10 @@ package ch.adolio.display.ui.inspector.panel
 			super.updateEntries();
 
 			refreshTree();
+
+			// follow the tree content
+			if (_isHeightFromContent)
+				setupHeightFromContent();
 		}
 
 		private function onSelectedItemChanged(event:Event):void

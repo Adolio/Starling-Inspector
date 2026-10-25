@@ -15,6 +15,8 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.panel.ObjectInspectorPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import flash.geom.Rectangle;
+	import starling.core.Starling;
 	import starling.display.Quad;
 	import starling.display.Sprite;
 
@@ -33,11 +35,48 @@ package ch.adolio.display.ui.inspector.test
 			{
 				testTreeWithRoot();
 				testTreeWithoutRoot();
+				testHeightFromContent();
 			}
 			finally
 			{
 				ObjectInspectorPanel.instance.close();
 				_scene.removeFromParent(true);
+			}
+		}
+
+		private function testHeightFromContent():void
+		{
+			var screen:Rectangle = Starling.current.stage.getScreenBounds(InspectorConfiguration.ROOT_LAYER);
+
+			// a small tree is shown entirely
+			var panel:TestDisplayListPanel = new TestDisplayListPanel(_scene, false);
+			InspectorConfiguration.ROOT_LAYER.addChild(panel);
+			try
+			{
+				panel.tree.validate();
+				Assert.isTrue(panel.body.height >= panel.tree.height, "Body as tall as the tree: " + panel.body.height + " for " + panel.tree.height);
+				Assert.isTrue(panel.height < screen.height, "Small tree within the screen: " + panel.height);
+			}
+			finally
+			{
+				panel.removeFromParent(true);
+			}
+
+			// a large tree is limited by the screen
+			var largeScene:Sprite = new Sprite();
+			for (var i:int = 0; i < 200; i++)
+				largeScene.addChild(new Quad(1, 1));
+
+			var largePanel:TestDisplayListPanel = new TestDisplayListPanel(largeScene, false);
+			InspectorConfiguration.ROOT_LAYER.addChild(largePanel);
+			try
+			{
+				Assert.equalsNumber(largePanel.height, screen.height, 1, "Large tree limited to the screen height");
+			}
+			finally
+			{
+				largePanel.removeFromParent(true);
+				largeScene.dispose();
 			}
 		}
 

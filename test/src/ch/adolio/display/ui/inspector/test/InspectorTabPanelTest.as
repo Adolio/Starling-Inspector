@@ -40,6 +40,58 @@ package ch.adolio.display.ui.inspector.test
 			}
 
 			testChangesOnStageAddition();
+			testHeightFromContent();
+		}
+
+		private function testHeightFromContent():void
+		{
+			var panel:TestTabPanel = new TestTabPanel();
+			var shortBody:InspectorBody = new DefaultInspectorBody(panel);
+			var tallBody:InspectorBody = new DefaultInspectorBody(panel);
+			var otherBody:InspectorBody = new DefaultInspectorBody(panel);
+			panel.addTab("Short", shortBody);
+			panel.addTab("Tall", tallBody);
+
+			// entries added once the tabs exist
+			addEntries(shortBody, 1);
+			addEntries(tallBody, 6);
+
+			// height of the tall body content
+			var measuredBody:InspectorBody = new DefaultInspectorBody(panel);
+			addEntries(measuredBody, 6);
+			measuredBody.setupHeightFromContent();
+			var tallHeight:Number = measuredBody.height;
+			measuredBody.dispose();
+
+			try
+			{
+				// every tab as tall as the tallest one
+				InspectorConfiguration.ROOT_LAYER.addChild(panel);
+				Assert.isTrue(panel.body == shortBody, "Short tab shown");
+				Assert.equalsNumber(panel.body.height, tallHeight, 1, "Short tab body as tall as the tallest tab");
+				var panelHeight:Number = panel.height;
+
+				panel.selectedTabIndex = 1;
+				Assert.equalsNumber(panel.body.height, tallHeight, 1, "Tall tab body height");
+				Assert.equalsNumber(panel.height, panelHeight, 0, "Panel height kept when switching tabs");
+
+				// a height which is set is kept when a tab is added
+				panel.height = panelHeight + 50;
+				panel.addTab("Other", otherBody);
+				Assert.equalsNumber(panel.height, panelHeight + 50, 0, "Set height kept when adding a tab");
+			}
+			finally
+			{
+				var shownBody:InspectorBody = panel.body;
+				panel.removeFromParent(true);
+				disposeBodiesExcept(Vector.<InspectorBody>([shortBody, tallBody, otherBody]), shownBody);
+			}
+		}
+
+		private static function addEntries(body:InspectorBody, count:int):void
+		{
+			for (var i:int = 0; i < count; i++)
+				body.addEntry(new CheckInspectorEntry("Flag " + i, function():Boolean { return true; }, function(value:Boolean):void {}));
 		}
 
 		private function testChangesOnStageAddition():void

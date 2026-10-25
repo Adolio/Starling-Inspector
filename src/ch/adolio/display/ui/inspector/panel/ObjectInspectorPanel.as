@@ -235,11 +235,12 @@ package ch.adolio.display.ui.inspector.panel
 			else
 				createEntriesFromClassDescription();
 
-			// setup size at the first inspection
+			// setup size at the first inspection, then keep it from an object to another
 			if (!_hasSizeBeenSetup)
 			{
 				setupWidth();
 				setupHeight();
+				_isHeightFromContent = false;
 				_hasSizeBeenSetup = true;
 			}
 		}

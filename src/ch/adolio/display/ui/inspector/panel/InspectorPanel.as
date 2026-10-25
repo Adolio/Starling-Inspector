@@ -32,6 +32,7 @@ package ch.adolio.display.ui.inspector.panel
 		// panel
 		protected var _preferredWidth:Number = InspectorConfiguration.PANEL_DEFAULT_WIDTH;
 		protected var _preferredHeight:Number = InspectorConfiguration.PANEL_DEFAULT_HEIGHT;
+		protected var _isHeightFromContent:Boolean = isNaN(InspectorConfiguration.PANEL_DEFAULT_HEIGHT) || InspectorConfiguration.PANEL_DEFAULT_HEIGHT <= 0;
 
 		// dragging
 		protected var _isDraggable:Boolean = true;
@@ -149,14 +150,15 @@ package ch.adolio.display.ui.inspector.panel
 		}
 
 		/**
-		 * Setups the panel height to the default/preferred value.
+		 * Setups the panel height to the preferred value, or from the content while the panel has no set height
+		 * (no default height configured & no height set since).
 		 */
 		public function setupHeight():void
 		{
-			if (!isNaN(_preferredHeight) && _preferredHeight > 0)
-				height = _preferredHeight;
-			else
+			if (_isHeightFromContent)
 				setupHeightFromContent();
+			else
+				height = _preferredHeight;
 		}
 
 		/**
@@ -285,8 +287,10 @@ package ch.adolio.display.ui.inspector.panel
 
 		protected function onAddedToStage(e:Event):void
 		{
-			// check screen bounds
-			if (_staysInScreenBounds)
+			// measure the content added since the last setup, or only check screen bounds
+			if (_isHeightFromContent)
+				setupHeightFromContent();
+			else if (_staysInScreenBounds)
 				checkScreenBounds();
 
 			// invalidate components
@@ -479,20 +483,31 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Size management
 		//---------------------------------------------------------------------
 
+		/**
+		 * Setups the panel height from its content.
+		 *
+		 * <p>The height then follows the content, measured again each time the panel is added to the stage, until a
+		 * height is set.</p>
+		 */
 		public function setupHeightFromContent():void
 		{
-			if (_body)
-			{
-				_body.setupHeightFromContent();
-				height = _header.height + _body.height + _footer.height;
-			}
-			else
-			{
-				height = _header.height + _footer.height;
-			}
+			height = computeContentHeight();
+
+			// follow the content until a height is set
+			_isHeightFromContent = true;
 
 			if (_staysInScreenBounds)
 				checkScreenBounds();
+		}
+
+		/** Returns the height needed to show the whole content of the panel. */
+		protected function computeContentHeight():Number
+		{
+			if (!_body)
+				return _header.height + _footer.height;
+
+			_body.setupHeightFromContent();
+			return _header.height + _body.height + _footer.height;
 		}
 
 		override public function get width():Number
@@ -547,6 +562,7 @@ package ch.adolio.display.ui.inspector.panel
 
 			// update components
 			_preferredHeight = value;
+			_isHeightFromContent = false;
 			_footer.y = _preferredHeight - _footer.height;
 
 			// update body

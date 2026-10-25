@@ -90,6 +90,10 @@ package ch.adolio.display.ui.inspector.panel
 			_bodyContainer.y = _tabBar.y + _tabBar.height;
 			_tabBarBackground.height = _tabBar.height;
 
+			// follow the content
+			if (_isHeightFromContent)
+				setupHeightFromContent();
+
 			return body;
 		}
 
@@ -125,6 +129,10 @@ package ch.adolio.display.ui.inspector.panel
 					if (selectedIndex == i)
 						body = newBody;
 
+					// follow the content
+					if (_isHeightFromContent)
+						setupHeightFromContent();
+
 					return;
 				}
 			}
@@ -134,6 +142,23 @@ package ch.adolio.display.ui.inspector.panel
 		override public function computeBodyHeight():Number
 		{
 			return height - _tabBar.height - _header.height - _footer.height;
+		}
+
+		/** The content height includes the tab bar & the tallest tab body, so that it stays the same when switching tabs. */
+		override protected function computeContentHeight():Number
+		{
+			// tallest tab body (no tab yet during the construction)
+			var bodiesHeight:Number = 0;
+			var tabsCount:int = _tabBar.dataProvider ? _tabBar.dataProvider.length : 0;
+			for (var i:int = 0; i < tabsCount; i++)
+			{
+				var tabBody:InspectorBody = _tabBar.dataProvider.getItemAt(i).body;
+				tabBody.setupHeightFromContent();
+				bodiesHeight = Math.max(bodiesHeight, tabBody.height);
+			}
+
+			_tabBar.validate();
+			return _header.height + _tabBar.height + bodiesHeight + _footer.height;
 		}
 
 		//---------------------------------------------------------------------

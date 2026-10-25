@@ -35,6 +35,35 @@ package ch.adolio.display.ui.inspector.test
 			}
 
 			Assert.isTrue(panel.isDisposed, "Panel disposed");
+
+			testHeightFromContent();
+		}
+
+		private function testHeightFromContent():void
+		{
+			var panel:InspectorPanel = new InspectorPanel();
+			try
+			{
+				// the height follows the entries added after the construction
+				var emptyHeight:Number = panel.height;
+				for (var i:int = 0; i < 5; i++)
+					panel.addEntry(new CheckInspectorEntry("Flag " + i, function():Boolean { return true; }, function(value:Boolean):void {}));
+
+				InspectorConfiguration.ROOT_LAYER.addChild(panel);
+				Assert.isTrue(panel.height > emptyHeight, "Height following the entries: " + panel.height + " for " + emptyHeight + " when empty");
+
+				// a height which is set is kept
+				var setHeight:Number = panel.height + 50;
+				panel.height = setHeight;
+				panel.addEntry(new CheckInspectorEntry("Other flag", function():Boolean { return true; }, function(value:Boolean):void {}));
+				panel.removeFromParent();
+				InspectorConfiguration.ROOT_LAYER.addChild(panel);
+				Assert.equalsNumber(panel.height, setHeight, 0, "Set height kept");
+			}
+			finally
+			{
+				panel.removeFromParent(true);
+			}
 		}
 
 		private function testSize(panel:InspectorPanel):void
