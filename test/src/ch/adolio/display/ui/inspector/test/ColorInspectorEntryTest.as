@@ -14,16 +14,34 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import feathers.controls.TextInput;
+	import feathers.events.FeathersEventType;
+	import starling.display.DisplayObject;
+	import starling.display.DisplayObjectContainer;
 
 	public class ColorInspectorEntryTest implements ITest
 	{
+		private var _color:uint;
+		private var _setterCalls:int;
+
 		public function execute():void
 		{
-			var color:uint = 0x123456;
-			var setterCalls:int = 0;
-			var entry:ColorInspectorEntry = new ColorInspectorEntry("Color",
-				function():uint { return color; },
-				function(value:uint):void { color = value; setterCalls++; });
+			testColor();
+			testTyping();
+		}
+
+		private function createEntry(isWritable:Boolean = true):ColorInspectorEntry
+		{
+			return new ColorInspectorEntry("Color",
+				function():uint { return _color; },
+				isWritable ? function(value:uint):void { _color = value; _setterCalls++; } : null);
+		}
+
+		private function testColor():void
+		{
+			_color = 0x123456;
+			_setterCalls = 0;
+			var entry:ColorInspectorEntry = createEntry();
 
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
@@ -34,18 +52,95 @@ package ch.adolio.display.ui.inspector.test
 				// programmatic color, silent by default
 				entry.setColor(0xABCDEF);
 				Assert.equalsInt(entry.getColor(), 0xABCDEF, "Programmatic color");
-				Assert.equalsInt(color, 0x123456, "Programmatic color not applied");
+				Assert.equalsInt(_color, 0x123456, "Programmatic color not applied");
 
 				// refresh reads the color again
-				color = 0xFF8800;
+				_color = 0xFF8800;
 				entry.refresh();
 				Assert.equalsInt(entry.getColor(), 0xFF8800, "Refreshed color");
-				Assert.equalsInt(setterCalls, 0, "No setter call");
+				Assert.equalsInt(_setterCalls, 0, "No setter call");
+
+				// six hexadecimal digits shown
+				entry.setColor(0x0000FF);
+				Assert.isTrue(findTextInput(entry).text == "0x0000FF", "Padded text: " + findTextInput(entry).text);
 			}
 			finally
 			{
 				entry.removeFromParent(true);
 			}
+		}
+
+		private function testTyping():void
+		{
+			_color = 0x123456;
+			_setterCalls = 0;
+			var entry:ColorInspectorEntry = createEntry();
+
+			InspectorConfiguration.ROOT_LAYER.addChild(entry);
+			try
+			{
+				var input:TextInput = findTextInput(entry);
+				Assert.isTrue(input.isEditable, "Writable entry editable");
+				Assert.isTrue(input.text == "0x123456", "Initial text: " + input.text);
+
+				// typing is applied once committed
+				input.text = "0x00FF00";
+				Assert.equalsInt(_color, 0x123456, "Typed color not applied while typing");
+				input.dispatchEventWith(FeathersEventType.ENTER);
+				Assert.equalsInt(_color, 0x00FF00, "Typed color applied on enter");
+				Assert.equalsInt(entry.getColor(), 0x00FF00, "Entry color after enter");
+				Assert.equalsInt(_setterCalls, 1, "Setter calls after enter");
+
+				// committing the shown text again changes nothing
+				input.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+				Assert.equalsInt(_setterCalls, 1, "No setter call when committing the shown text");
+
+				// other notations
+				input.text = "#ff8800";
+				input.dispatchEventWith(FeathersEventType.ENTER);
+				Assert.equalsInt(_color, 0xFF8800, "Color with a hash");
+				Assert.isTrue(input.text == "0xFF8800", "Committed color shown: " + input.text);
+
+				input.text = "abcdef";
+				input.dispatchEventWith(FeathersEventType.FOCUS_OUT);
+				Assert.equalsInt(_color, 0xABCDEF, "Color without prefix applied on focus out");
+				Assert.equalsInt(_setterCalls, 3, "Setter calls after other notations");
+
+				// invalid texts rejected, current color shown again
+				for each (var text:String in ["", "0x", "#", "0xGG0000", "1234567", "0x1234567"])
+				{
+					input.text = text;
+					input.dispatchEventWith(FeathersEventType.ENTER);
+					Assert.equalsInt(_color, 0xABCDEF, "Invalid text '" + text + "' not applied");
+					Assert.isTrue(input.text == "0xABCDEF", "Current color shown after invalid text '" + text + "': " + input.text);
+				}
+
+				Assert.equalsInt(_setterCalls, 3, "No setter call for invalid texts");
+			}
+			finally
+			{
+				entry.removeFromParent(true);
+			}
+		}
+
+		//---------------------------------------------------------------------
+		//-- Helpers
+		//---------------------------------------------------------------------
+
+		private static function findTextInput(entry:ColorInspectorEntry):TextInput
+		{
+			return findChildOfType(entry, TextInput) as TextInput;
+		}
+
+		private static function findChildOfType(container:DisplayObjectContainer, type:Class):DisplayObject
+		{
+			for (var i:int = 0; i < container.numChildren; i++)
+			{
+				if (container.getChildAt(i) is type)
+					return container.getChildAt(i);
+			}
+
+			return null;
 		}
 	}
 }

@@ -53,22 +53,23 @@ package ch.adolio.display.ui.inspector.panel
 
 			addSparatorEntry("RGB");
 
+			// channels as whole values, to reach every color
 			_redSlider = new SliderInspectorEntry("Red",
 				function():Number { return 0; },
 				function(value:Number):void { updateColorFromRGB(); }
-				, 0, 1.0, 0.01, false);
+				, 0, 255, 1, false, 0);
 			addEntry(_redSlider);
 
 			_greenSlider = new SliderInspectorEntry("Green",
 				function():Number { return 0; },
 				function(value:Number):void { updateColorFromRGB(); }
-				, 0, 1.0, 0.01, false);
+				, 0, 255, 1, false, 0);
 			addEntry(_greenSlider);
 
 			_blueSlider = new SliderInspectorEntry("Blue",
 				function():Number { return 0; },
 				function(value:Number):void { updateColorFromRGB(); }
-				, 0, 1.0, 0.01, false);
+				, 0, 255, 1, false, 0);
 			addEntry(_blueSlider);
 
 			addSparatorEntry("HSL");
@@ -121,9 +122,7 @@ package ch.adolio.display.ui.inspector.panel
 			updatePreview();
 
 			// update RGB
-			_redSlider.setValue(extractRed(_color) / 255.0);
-			_greenSlider.setValue(extractGreen(_color) / 255.0);
-			_blueSlider.setValue(extractBlue(_color) / 255.0);
+			updateRgbSliders();
 
 			// notify color change
 			colorChanged.dispatch(_color);
@@ -132,10 +131,7 @@ package ch.adolio.display.ui.inspector.panel
 		private function updateColorFromRGB():void
 		{
 			// compute color from RGB
-			var r:Number = _redSlider.getValue() * 255;
-			var g:Number = _greenSlider.getValue() * 255;
-			var b:Number = _blueSlider.getValue() * 255;
-			_color = combineRgb(r, g, b);
+			_color = combineRgb(Math.round(_redSlider.getValue()), Math.round(_greenSlider.getValue()), Math.round(_blueSlider.getValue()));
 			updatePreview();
 
 			// update HSL sliders
@@ -153,15 +149,20 @@ package ch.adolio.display.ui.inspector.panel
 			_previewColor.color = _color;
 		}
 
+		private function updateRgbSliders():void
+		{
+			_redSlider.setValue(extractRed(_color));
+			_greenSlider.setValue(extractGreen(_color));
+			_blueSlider.setValue(extractBlue(_color));
+		}
+
 		public function set color(color:uint):void
 		{
 			_color = color;
 			updatePreview();
 
 			// update RGB sliders
-			_redSlider.setValue(extractRed(_color) / 255.0);
-			_greenSlider.setValue(extractGreen(_color) / 255.0);
-			_blueSlider.setValue(extractBlue(_color) / 255.0);
+			updateRgbSliders();
 
 			// update HSL sliders
 			var hsl:Vector.<Number> = Color.rgbToHsl(_color);
@@ -232,9 +233,25 @@ package ch.adolio.display.ui.inspector.panel
 			return ( c & 0xFF );
 		}
 
+		/** Returns the text of a color: at least six upper case hexadecimal digits, prefixed with "0x". */
 		public static function colorToHexString(color:uint):String
 		{
-			return "0x" + color.toString(16).toUpperCase();
+			var digits:String = color.toString(16).toUpperCase();
+			while (digits.length < 6)
+				digits = "0" + digits;
+
+			return "0x" + digits;
+		}
+
+		/**
+		 * Parses the text of a color: one to six hexadecimal digits, prefixed with "0x", "#" or nothing.
+		 *
+		 * @return The color, <code>NaN</code> when the text is not a color
+		 */
+		public static function hexStringToColor(text:String):Number
+		{
+			var match:Array = text ? text.match(/^\s*(?:0x|#)?([0-9a-f]{1,6})\s*$/i) : null;
+			return match ? parseInt(match[1], 16) : NaN;
 		}
 	}
 }

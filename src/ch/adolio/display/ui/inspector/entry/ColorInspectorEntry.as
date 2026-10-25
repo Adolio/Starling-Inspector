@@ -14,6 +14,7 @@ package ch.adolio.display.ui.inspector.entry
 	import ch.adolio.display.ui.inspector.panel.ColorSelectorPanel;
 	import feathers.controls.Label;
 	import feathers.controls.TextInput;
+	import feathers.events.FeathersEventType;
 	import starling.display.Quad;
 	import starling.display.Sprite;
 	import starling.events.Event;
@@ -29,8 +30,6 @@ package ch.adolio.display.ui.inspector.entry
 
 		private var _getterFunc:Function;
 		private var _setterFunc:Function;
-
-		private var _disableCallback:Boolean = false;
 
 		private static var _colorPickerPanel:ColorSelectorPanel;
 		private var _previewContainer:Sprite;
@@ -63,6 +62,7 @@ package ch.adolio.display.ui.inspector.entry
 				_colorTextInput.height = _preferredHeight;
 
 			_colorTextInput.text = ColorSelectorPanel.colorToHexString(color);
+			_colorTextInput.restrict = "0-9a-fA-FxX#";
 			_colorTextInput.validate();
 			addChild(_colorTextInput);
 
@@ -80,17 +80,6 @@ package ch.adolio.display.ui.inspector.entry
 			addChild(_previewContainer);
 
 			width = _preferredWidth;
-
-			_colorTextInput.addEventListener(Event.CHANGE, onColorTextInputChanged);
-		}
-
-		private function onColorTextInputChanged(e:Event):void
-		{
-			var color:uint = uint(_colorTextInput.text);
-			_previewColor.color = color;
-
-			if (_setterFunc && !_disableCallback)
-				_setterFunc(color);
 		}
 
 		public function getColor():uint
@@ -98,13 +87,24 @@ package ch.adolio.display.ui.inspector.entry
 			return _previewColor.color;
 		}
 
-		// Expect Argb color
+		/** Shows an RGB color, & applies it unless the callback is disabled. */
 		public function setColor(color:uint, disableCallback:Boolean = true):void
 		{
-			_disableCallback = disableCallback;
 			_previewColor.color = color;
 			_colorTextInput.text = ColorSelectorPanel.colorToHexString(color);
-			_disableCallback = false;
+
+			if (_setterFunc && !disableCallback)
+				_setterFunc(color);
+		}
+
+		/** Applies the typed color, or shows the current color again when the text is not a color or is unchanged. */
+		private function applyTypedColor():void
+		{
+			var color:Number = ColorSelectorPanel.hexStringToColor(_colorTextInput.text);
+			if (isNaN(color) || color == _previewColor.color)
+				setColor(_previewColor.color);
+			else
+				setColor(color, false);
 		}
 
 		//---------------------------------------------------------------------
@@ -116,6 +116,8 @@ package ch.adolio.display.ui.inspector.entry
 			super.onAddedToStage(e);
 
 			addEventListener(TouchEvent.TOUCH, onTouched);
+			_colorTextInput.addEventListener(FeathersEventType.ENTER, onColorTextInputCommitted);
+			_colorTextInput.addEventListener(FeathersEventType.FOCUS_OUT, onColorTextInputCommitted);
 
 			refresh();
 		}
@@ -125,9 +127,16 @@ package ch.adolio.display.ui.inspector.entry
 			super.onRemovedFromStage(e);
 
 			removeEventListener(TouchEvent.TOUCH, onTouched);
+			_colorTextInput.removeEventListener(FeathersEventType.ENTER, onColorTextInputCommitted);
+			_colorTextInput.removeEventListener(FeathersEventType.FOCUS_OUT, onColorTextInputCommitted);
 
 			if (_colorPickerPanel)
 				_colorPickerPanel.colorChanged.remove(onPickerColorChanged);
+		}
+
+		private function onColorTextInputCommitted(e:Event):void
+		{
+			applyTypedColor();
 		}
 
 		private function onTouched(e:TouchEvent):void
@@ -161,11 +170,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		private function onPickerColorChanged(color:uint):void
 		{
-			_previewColor.color = color;
-			_colorTextInput.text = ColorSelectorPanel.colorToHexString(color);
-
-			if (_setterFunc && !_disableCallback)
-				_setterFunc(color);
+			setColor(color, false);
 		}
 
 		override public function refresh():void

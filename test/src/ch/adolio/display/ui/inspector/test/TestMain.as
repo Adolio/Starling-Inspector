@@ -77,6 +77,7 @@ package ch.adolio.display.ui.inspector.test
 			// synchronous tests
 			_testsRunner.addTest(new InspectionUtilsTest());
 			_testsRunner.addTest(new ColorConversionTest());
+			_testsRunner.addTest(new ColorSelectorPanelTest());
 			_testsRunner.addTest(new InspectorPanelTest());
 			_testsRunner.addTest(new InspectorPanelPlacementTest());
 			_testsRunner.addTest(new SimpleEntriesTest());
