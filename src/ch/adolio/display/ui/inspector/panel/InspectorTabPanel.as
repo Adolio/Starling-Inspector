@@ -71,10 +71,15 @@ package ch.adolio.display.ui.inspector.panel
 			body = null;
 		}
 
+		/** Adds a tab showing a given body, and returns the body. The first tab added is selected. */
 		public function addTab(id:String, body:InspectorBody):InspectorBody
 		{
 			// create new tab
 			_tabBar.dataProvider.addItem({ label: id, body: body });
+
+			// select the first tab
+			if (_tabBar.selectedIndex < 0)
+				_tabBar.selectedIndex = 0;
 
 			// setup tab content
 			body.width = computeBodyWidth();
@@ -86,6 +91,21 @@ package ch.adolio.display.ui.inspector.panel
 			_tabBarBackground.height = _tabBar.height;
 
 			return body;
+		}
+
+		/**
+		 * Index of the selected tab, -1 when there is no tab.
+		 *
+		 * <p>The body of the selected tab is shown once the panel is on stage.</p>
+		 */
+		public function get selectedTabIndex():int
+		{
+			return _tabBar.selectedIndex;
+		}
+
+		public function set selectedTabIndex(value:int):void
+		{
+			_tabBar.selectedIndex = value;
 		}
 
 		public function replaceTabBody(previousBody:InspectorBody, newBody:InspectorBody):void
