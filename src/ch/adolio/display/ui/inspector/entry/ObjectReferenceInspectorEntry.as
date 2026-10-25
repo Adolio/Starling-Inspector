@@ -49,9 +49,7 @@ package ch.adolio.display.ui.inspector.entry
 			if (!isNaN(_preferredHeight) && _preferredHeight > 0)
 				_inspectButton.height = _preferredHeight;
 
-			var value:Object = getterFunc();
-			_inspectButton.isEnabled = value != null && _inspectRequestFunc;
-			_inspectButton.label = "Inspect " + InspectionUtils.findObjectName(value);
+			refresh();
 			_inspectButton.validate();
 			addChild(_inspectButton);
 
@@ -64,6 +62,8 @@ package ch.adolio.display.ui.inspector.entry
 			super.onAddedToStage(e);
 
 			_inspectButton.addEventListener(Event.TRIGGERED, onButtonTriggered);
+
+			refresh();
 		}
 
 		override protected function onRemovedFromStage(e:Event):void
@@ -77,6 +77,14 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			if (_inspectRequestFunc)
 				_inspectRequestFunc();
+		}
+
+		/** Names the referenced object on the button, enabled only when there is an object to inspect. */
+		override public function refresh():void
+		{
+			var value:Object = _getterFunc();
+			_inspectButton.isEnabled = value != null && _inspectRequestFunc != null;
+			_inspectButton.label = "Inspect " + InspectionUtils.findObjectName(value);
 		}
 
 		//---------------------------------------------------------------------

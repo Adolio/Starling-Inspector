@@ -19,6 +19,7 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import starling.display.DisplayObject;
+	import starling.display.Sprite;
 	import starling.events.Event;
 
 	/**
@@ -205,6 +206,45 @@ package ch.adolio.display.ui.inspector.test
 			var noRequestEntry:ObjectReferenceInspectorEntry = new ObjectReferenceInspectorEntry("No request", function():Object { return reference; });
 			Assert.isFalse(noRequestEntry.inspectButton.isEnabled, "Button disabled without request function");
 			noRequestEntry.dispose();
+
+			testObjectReferenceRefresh();
+		}
+
+		private function testObjectReferenceRefresh():void
+		{
+			var reference:Object = null;
+			var entry:ObjectReferenceInspectorEntry = new ObjectReferenceInspectorEntry("Reference",
+				function():Object { return reference; },
+				function():void {});
+
+			addToStage(entry);
+			try
+			{
+				Assert.isFalse(entry.inspectButton.isEnabled, "Button disabled without reference");
+
+				// a reference set later
+				reference = new Object();
+				entry.refresh();
+				Assert.isTrue(entry.inspectButton.isEnabled, "Button enabled once the reference is set");
+				Assert.isTrue(entry.inspectButton.label == "Inspect [Object]", "Button label of the set reference: " + entry.inspectButton.label);
+
+				// another reference
+				var sprite:Sprite = new Sprite();
+				sprite.name = "other";
+				reference = sprite;
+				entry.refresh();
+				Assert.isTrue(entry.inspectButton.label == "Inspect other [Sprite]", "Button label of the other reference: " + entry.inspectButton.label);
+				sprite.dispose();
+
+				// no reference anymore
+				reference = null;
+				entry.refresh();
+				Assert.isFalse(entry.inspectButton.isEnabled, "Button disabled once the reference is cleared");
+			}
+			finally
+			{
+				entry.removeFromParent(true);
+			}
 		}
 
 		private function addToStage(entry:DisplayObject):void
