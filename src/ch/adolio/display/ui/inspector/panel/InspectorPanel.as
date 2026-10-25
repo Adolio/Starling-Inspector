@@ -64,6 +64,7 @@ package ch.adolio.display.ui.inspector.panel
 
 		// screen
 		private static var screenBounds:Rectangle = new Rectangle();
+		private static var touchLocation:Point = new Point();
 
 		// state
 		protected var _isDisposed:Boolean;
@@ -223,10 +224,15 @@ package ch.adolio.display.ui.inspector.panel
 			removeFromParent();
 		}
 
+		/**
+		 * Moves the panel within the screen, and reduces its size to the size of the screen when it is larger.
+		 *
+		 * <p>The screen bounds are taken in the space of the parent, where the panel is placed.</p>
+		 */
 		public function checkScreenBounds():void
 		{
-			// compute screen bounds
-			Starling.current.stage.getScreenBounds(Starling.current.stage, screenBounds);
+			// compute screen bounds in the parent space
+			Starling.current.stage.getScreenBounds(parent, screenBounds);
 			var panelBounds:Rectangle = bounds;
 
 			// check top
@@ -253,7 +259,17 @@ package ch.adolio.display.ui.inspector.panel
 
 			// check right
 			if (panelBounds.right > screenBounds.right)
-				x = screenBounds.right - width;
+			{
+				// resize if larger than the screen
+				if (panelBounds.width > screenBounds.width)
+				{
+					width = screenBounds.width;
+					panelBounds = bounds; // update bounds
+				}
+
+				// move left
+				x = screenBounds.right - panelBounds.width;
+			}
 		}
 
 		public function bringInFront():void
@@ -320,9 +336,8 @@ package ch.adolio.display.ui.inspector.panel
 			{
 				case TouchPhase.BEGAN:
 
-					// setup drag
-					_dragOffset.x = touch.globalX;
-					_dragOffset.y = touch.globalY;
+					// setup drag, in the parent space where the panel moves
+					touch.getLocation(parent, _dragOffset);
 					_positionAtGrab.x = x;
 					_positionAtGrab.y = y;
 
@@ -333,8 +348,9 @@ package ch.adolio.display.ui.inspector.panel
 				case TouchPhase.MOVED:
 
 					// update position
-					x = _positionAtGrab.x + Math.round(touch.globalX - _dragOffset.x);
-					y = _positionAtGrab.y + Math.round(touch.globalY - _dragOffset.y);
+					touch.getLocation(parent, touchLocation);
+					x = _positionAtGrab.x + Math.round(touchLocation.x - _dragOffset.x);
+					y = _positionAtGrab.y + Math.round(touchLocation.y - _dragOffset.y);
 
 					// check bounds
 					if (_staysInScreenBounds)
@@ -352,9 +368,8 @@ package ch.adolio.display.ui.inspector.panel
 			{
 				case TouchPhase.BEGAN:
 
-					// setup size grab
-					_sideGrabOffset.x = touch.globalX;
-					_sideGrabOffset.y = touch.globalY;
+					// setup size grab, in the parent space where the panel is sized
+					touch.getLocation(parent, _sideGrabOffset);
 					_widthAtGrab = width;
 					_heightAtGrab = height;
 
@@ -365,9 +380,10 @@ package ch.adolio.display.ui.inspector.panel
 				case TouchPhase.MOVED:
 
 					// update dimensions
-					Starling.current.stage.getScreenBounds(Starling.current.stage, screenBounds);
-					width = Math.min(_widthAtGrab + Math.round(touch.globalX - _sideGrabOffset.x), screenBounds.right - x);
-					height = Math.min(_heightAtGrab + Math.round(touch.globalY - _sideGrabOffset.y), screenBounds.bottom - y);
+					touch.getLocation(parent, touchLocation);
+					Starling.current.stage.getScreenBounds(parent, screenBounds);
+					width = Math.min(_widthAtGrab + Math.round(touchLocation.x - _sideGrabOffset.x), screenBounds.right - x);
+					height = Math.min(_heightAtGrab + Math.round(touchLocation.y - _sideGrabOffset.y), screenBounds.bottom - y);
 					break;
 			}
 		}
@@ -475,7 +491,8 @@ package ch.adolio.display.ui.inspector.panel
 				height = _header.height + _footer.height;
 			}
 
-			checkScreenBounds();
+			if (_staysInScreenBounds)
+				checkScreenBounds();
 		}
 
 		override public function get width():Number

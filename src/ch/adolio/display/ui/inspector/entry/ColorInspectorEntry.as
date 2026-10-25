@@ -142,7 +142,7 @@ package ch.adolio.display.ui.inspector.entry
 				if (_inspector)
 				{
 					_colorPickerPanel.x = _inspector.x + _inspector.width + InspectorConfiguration.COMPONENTS_PADDING;
-					_colorPickerPanel.y = touch.globalY;
+					_colorPickerPanel.y = touch.getLocation(InspectorConfiguration.ROOT_LAYER).y;
 				}
 
 				// force stage re-addition to perfom checks

@@ -31,6 +31,8 @@ seconds fails.
   stage. Remove (and dispose) them at the end of the test, but never dispose the root layer itself: it is shared by
   all the tests
 - Close `ObjectInspectorPanel.instance` at the end of a test which inspects an object
+- Simulate touches by dispatching a `TouchEvent` on the touched object, with a `Touch` whose target, phase & global
+  position are set (see `InspectorPanelPlacementTest`)
 - The juggler does not advance: call `advanceTime` on an animated panel (`ObjectInspectorPanel`) to run one frame of
   its updates
 - Simulate the user through the components exposed by the entries (`slider`, `valueTextInput`, `check`, `pickerList`,
@@ -49,6 +51,7 @@ seconds fails.
 | `InspectionUtilsTest` | Object names (named & unnamed display objects, plain & packaged classes), null or empty strings, clamping (inclusive bounds), nested children lookup |
 | `ColorConversionTest` | RGB channels combination & extraction (alpha channel ignored), hexadecimal color text & its parsing |
 | `InspectorPanelTest` | Default & minimum sizes, title, entries added (width following the panel, inspector set), refresh of the entries, separators, entries removal & disposal, closing without disposal, disposal flag |
+| `InspectorPanelPlacementTest` | In a moved & scaled layer: panel kept within the screen (each edge), oversized panel reduced to the screen size, dragging & resizing following the touch (resizing limited by the screen), panel free from the screen bounds when disabled (stage addition & height setup), color selector opened aside its panel at the height of the touch |
 | `SimpleEntriesTest` | Check, text input, label, action & object reference entries: initial value, user change applied, silent refresh & programmatic values, read-only entries disabled, untitled label, action called only while on stage, reference inspection request & disabled button without reference or request function |
 | `SliderInspectorEntryTest` | Initial value & range, slider change applied (immediately or not, depending on the option), silent programmatic value & refresh, typed value applied on enter & focus loss (or while typing, depending on the options), clamping of typed values (enabled & disabled), texts which are not a number rejected when committed (current value shown again) & kept while typing, committed text left unedited not applied (rounded value kept), committed value applied once & shown as applied (clamping included), read-only entry, number precision from the range & explicit precision |
 | `PickerListInspectorEntryTest` | Initial selection, user selection applied with the whole item, silent refresh & programmatic selection, items update with selection from the current value, refresh & programmatic selection using the updated items, no selection & no setter call for a value without item, object & null values, read-only entry, blend mode & texture smoothing entries applying the value |
