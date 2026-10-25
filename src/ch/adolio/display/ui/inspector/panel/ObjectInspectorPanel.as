@@ -16,6 +16,7 @@ package ch.adolio.display.ui.inspector.panel
 	import ch.adolio.display.ui.inspector.entry.BlendModeInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.LabelInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.ObjectReferenceInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
@@ -28,6 +29,7 @@ package ch.adolio.display.ui.inspector.panel
 	import starling.animation.IAnimatable;
 	import starling.core.Starling;
 	import starling.display.DisplayObject;
+	import starling.display.Stage;
 	import starling.events.Event;
 	import starling.filters.FilterChain;
 	import starling.textures.Texture;
@@ -74,6 +76,9 @@ package ch.adolio.display.ui.inspector.panel
 		private const INSPECTABLE_METADATA_KEY_MIN:String = "min";
 		private const INSPECTABLE_METADATA_KEY_MAX:String = "max";
 		private const INSPECTABLE_METADATA_KEY_STEP:String = "step";
+
+		// members of the Starling stage whose setters always throw
+		private static const UNWRITABLE_STAGE_MEMBERS:Array = ["x", "y", "width", "height", "scale", "scaleX", "scaleY", "rotation", "skewX", "skewY", "filter"];
 
 		// methods
 		public var ignoredMethods:Array = ["dispose"];
@@ -260,62 +265,22 @@ package ch.adolio.display.ui.inspector.panel
 		{
 			// variable (for static objects)
 			var description:XML = describeType(_object);
-			//trace("Description: " + description + "");
-
-			var type:String;
-			var name:String;
-			var access:String;
 
 			// variables
 			for each (var variable:XML in description.variable)
-			{
-				name = variable.@name;
-				type = variable.@type;
-
-				if (type == TYPE_BOOLEAN)
-					addBooleanEntry(name, ACCESS_READ_WRITE);
-				else if (type == TYPE_NUMBER)
-					addNumberEntry(name, ACCESS_READ_WRITE, variable.metadata);
-				else if (type == TYPE_INT)
-					addIntEntry(name, ACCESS_READ_WRITE);
-				else if (type == TYPE_UINT)
-					addUintEntry(name, ACCESS_READ_WRITE);
-				else if (type == TYPE_STRING)
-					addStringEntry(name, ACCESS_READ_WRITE);
-				else if (type == TYPE_TEXTURE)
-					addTextureEntry(name, ACCESS_READ_WRITE);
-				else
-					addObjectReferenceEntry(name, ACCESS_READ_WRITE);
-			}
+				addMemberEntry(String(variable.@name), String(variable.@type), ACCESS_READ_WRITE, variable.metadata);
 
 			// accessors
 			for each (var accessor:XML in description.accessor)
 			{
-				name = accessor.@name;
-				type = accessor.@type;
-				access = accessor.@access;
-
 				// "write only" access is not supported
-				if (access == ACCESS_WRITE_ONLY)
+				if (accessor.@access == ACCESS_WRITE_ONLY)
 				{
-					trace("Unsupported access for field '"+ name +"': " + access);
+					trace("Unsupported access for field '"+ accessor.@name +"': " + accessor.@access);
 					continue;
 				}
 
-				if (type == TYPE_BOOLEAN)
-					addBooleanEntry(name, access);
-				else if (type == TYPE_NUMBER)
-					addNumberEntry(name, access, accessor.metadata);
-				else if (type == TYPE_INT)
-					addIntEntry(name, access);
-				else if (type == TYPE_UINT)
-					addUintEntry(name, access);
-				else if (type == TYPE_STRING)
-					addStringEntry(name, access);
-				else if (type == TYPE_TEXTURE)
-					addTextureEntry(name, access);
-				else
-					addObjectReferenceEntry(name, access);
+				addMemberEntry(String(accessor.@name), String(accessor.@type), String(accessor.@access), accessor.metadata);
 			}
 
 			// methods
@@ -335,6 +300,91 @@ package ch.adolio.display.ui.inspector.panel
 				// add method entry
 				addBasicMethodEntry(methodName);
 			}
+		}
+
+		/**
+		 * Adds the entry of a member of the inspected object, according to its type.
+		 *
+		 * <p>A member which cannot be read is shown as a label with the reason. A member which cannot be read anymore
+		 * keeps showing its last value, and a value which cannot be written is replaced by the value of the object.</p>
+		 */
+		private function addMemberEntry(name:String, type:String, access:String, metadataList:XMLList):void
+		{
+			// read the member once, to show the reason when it cannot be read
+			try
+			{
+				var value:* = _object[name];
+			}
+			catch (error:Error)
+			{
+				addReadErrorEntry(name, error);
+				return;
+			}
+
+			var read:Function = createMemberReader(name, value);
+			var write:Function = access == ACCESS_READ_ONLY || isUnwritableMember(name) ? null : createMemberWriter(name);
+
+			if (type == TYPE_BOOLEAN)
+				addBooleanEntry(name, read, write);
+			else if (type == TYPE_NUMBER)
+				addNumberEntry(name, value, read, write, metadataList);
+			else if (type == TYPE_INT)
+				addIntEntry(name, value, read, write);
+			else if (type == TYPE_UINT)
+				addUintEntry(name, value, read, write);
+			else if (type == TYPE_STRING)
+				addStringEntry(name, read, write);
+			else if (type == TYPE_TEXTURE)
+				addTextureEntry(name, read, write);
+			else
+				addObjectReferenceEntry(name, read);
+		}
+
+		/** Returns a reader of a member, which keeps returning the last value read when the member cannot be read. */
+		private function createMemberReader(name:String, value:*):Function
+		{
+			var lastValue:* = value;
+			return function():*
+			{
+				try
+				{
+					lastValue = _object[name];
+				}
+				catch (error:Error)
+				{
+					trace("Impossible to read the member '" + name + "': " + error.message);
+				}
+
+				return lastValue;
+			};
+		}
+
+		/** Returns a writer of a member, which shows the values of the object again when the member cannot be written. */
+		private function createMemberWriter(name:String):Function
+		{
+			return function(value:*):void
+			{
+				try
+				{
+					_object[name] = value;
+				}
+				catch (error:Error)
+				{
+					trace("Impossible to write the member '" + name + "': " + error.message);
+					updateEntries();
+				}
+			};
+		}
+
+		/** Checks if a member of the inspected object can never be written, although it has a setter. */
+		private function isUnwritableMember(name:String):Boolean
+		{
+			return _object is Stage && UNWRITABLE_STAGE_MEMBERS.indexOf(name) != -1;
+		}
+
+		private function addReadErrorEntry(name:String, error:Error):void
+		{
+			addEntry(new LabelInspectorEntry(name, function():String { return "Unreadable: " + error.message; }));
 		}
 
 		private function addBasicMethodEntry(methodName:String):void
@@ -357,48 +407,29 @@ package ch.adolio.display.ui.inspector.panel
 			addEntry(entry);
 		}
 
-		private function addBooleanEntry(fieldName:String, access:String):void
+		private function addBooleanEntry(name:String, read:Function, write:Function):void
 		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new CheckInspectorEntry(fieldName,
-					function():Boolean { return _object[fieldName]; },
-					null)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new CheckInspectorEntry(fieldName,
-					function():Boolean { return _object[fieldName]; },
-					function(value:Boolean):void { _object[fieldName] = value; })
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addEntry(new CheckInspectorEntry(name, read, write));
 		}
 
-		private function addNumberEntry(fieldName:String, access:String, metadataList:XMLList):void
+		private function addNumberEntry(name:String, value:Number, read:Function, write:Function, metadataList:XMLList):void
 		{
-			var value:Number = _object[fieldName];
-
 			// guess best min, max & step
 			var min:Number = -100;
 			var max:Number = 100;
 			var step:Number;
 
-			// check for "alpha" keyword in fieldName
-			if (fieldName.toLowerCase().indexOf("alpha") != -1)
+			// check for "alpha" keyword in name
+			if (name.toLowerCase().indexOf("alpha") != -1)
 			{
 				min = 0;
 				max = 1.0;
 				step = 0.05;
 			}
 			// check for "rotation" and "angle" fields
-			else if (fieldName == "rotation" || fieldName == "angle")
+			else if (name == "rotation" || name == "angle")
 			{
-				addRotationEntry(fieldName, access); // TODO add support for metadata
+				addRotationEntry(name, read, write); // TODO add support for metadata
 				return;
 			}
 			else
@@ -441,7 +472,7 @@ package ch.adolio.display.ui.inspector.panel
 									step = Math.abs(Number(metadataArg.@value));
 								break;
 								default:
-									trace("Unsupported argument '" + metadataArg.@key + "' in '" + INSPECTABLE_METADATA_NAME + "' metadata for field '" + fieldName + "'.");
+									trace("Unsupported argument '" + metadataArg.@key + "' in '" + INSPECTABLE_METADATA_NAME + "' metadata for field '" + name + "'.");
 								break;
 							}
 						}
@@ -457,56 +488,22 @@ package ch.adolio.display.ui.inspector.panel
 				}
 			}
 
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new SliderInspectorEntry(fieldName,
-					function():Number { return _object[fieldName]; },
-					null, min, max, step, false)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				var sliderEntry:SliderInspectorEntry = new SliderInspectorEntry(fieldName,
-					function():Number { return _object[fieldName]; },
-					function(value:Number):void { _object[fieldName] = value; },
-					min, max, step, false);
-				sliderEntry.isValueClampingEnabled = false; // disable clamping since limits were guessed
-				addEntry(sliderEntry);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addSliderEntry(name, read, write, min, max, step);
 		}
 
 		/** Add a rotation / angle entry. Unit will be presented in degrees but treated in radians. */
-		private function addRotationEntry(fieldName:String, access:String):void
+		private function addRotationEntry(name:String, read:Function, write:Function):void
 		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new SliderInspectorEntry(fieldName,
-					function():Number { return rad2deg(_object[fieldName]); },
-					null, -180, 180, 5.0, false)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new SliderInspectorEntry(fieldName,
-					function():Number { return rad2deg(_object[fieldName]); },
-					function(value:Number):void { _object[fieldName] = deg2rad(value); },
-					-180, 180, 5.0, false)
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addEntry(new SliderInspectorEntry(name,
+				function():Number { return rad2deg(read()); },
+				write == null ? null : function(value:Number):void { write(deg2rad(value)); },
+				-180, 180, 5.0, false)
+			);
 		}
 
-		private function addIntEntry(fieldName:String, access:String):void
+		private function addIntEntry(name:String, value:int, read:Function, write:Function):void
 		{
 			// guess min, max & step values: five times the value on each side of zero, within the type range
-			var value:int = _object[fieldName];
 			var min:Number = Math.max(-Math.abs(value) * 5.0, int.MIN_VALUE);
 			var max:Number = Math.min(Math.abs(value) * 5.0, int.MAX_VALUE);
 
@@ -518,39 +515,19 @@ package ch.adolio.display.ui.inspector.panel
 
 			var step:Number = Math.max(Math.round((max - min) / 100.0), 1);
 
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new SliderInspectorEntry(fieldName,
-					function():int { return _object[fieldName]; },
-					null, min, max, step, false)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				var sliderEntry:SliderInspectorEntry = new SliderInspectorEntry(fieldName,
-					function():int { return _object[fieldName]; },
-					function(value:int):void { _object[fieldName] = value; },
-					min, max, step, false);
-				sliderEntry.isValueClampingEnabled = false; // disable clamping since limits were guessed
-				addEntry(sliderEntry);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addSliderEntry(name, read, write, min, max, step);
 		}
 
-		private function addUintEntry(fieldName:String, access:String):void
+		private function addUintEntry(name:String, value:uint, read:Function, write:Function):void
 		{
-			// check for "color" keyword in fieldName
-			if (fieldName.toLowerCase().indexOf("color") != -1)
+			// check for "color" keyword in name
+			if (name.toLowerCase().indexOf("color") != -1)
 			{
-				addColorEntry(fieldName, access);
+				addEntry(new ColorInspectorEntry(name, read, write));
 				return;
 			}
 
 			// guess min, max & step values: from a tenth to ten times the value, within the type range
-			var value:uint = _object[fieldName];
 			var min:Number = Math.round(value / 10.0);
 			var max:Number = Math.min(value * 10.0, uint.MAX_VALUE);
 
@@ -562,137 +539,42 @@ package ch.adolio.display.ui.inspector.panel
 
 			var step:Number = Math.max(Math.round((max - min) / 100.0), 1);
 
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new SliderInspectorEntry(fieldName,
-					function():uint { return _object[fieldName]; },
-					null, min, max, step, false)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				var sliderEntry:SliderInspectorEntry = new SliderInspectorEntry(fieldName,
-					function():uint { return _object[fieldName]; },
-					function(value:uint):void { _object[fieldName] = value; },
-					min, max, step, false);
-				sliderEntry.isValueClampingEnabled = false; // disable clamping since limits were guessed
-				addEntry(sliderEntry);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addSliderEntry(name, read, write, min, max, step);
 		}
 
-		private function addStringEntry(fieldName:String, access:String):void
+		/** Adds a slider entry of guessed limits, which are not enforced on the typed values. */
+		private function addSliderEntry(name:String, read:Function, write:Function, min:Number, max:Number, step:Number):void
 		{
-			// check for "blendMode" keyword in fieldName
-			if (fieldName.indexOf("blendMode") != -1)
-			{
-				addBlendModeEntry(fieldName, access);
-				return;
-			}
-
-			// check for "textureSmoothing" keyword in fieldName
-			if (fieldName.indexOf("textureSmoothing") != -1)
-			{
-				addTextureSmoothingEntry(fieldName, access);
-				return;
-			}
-
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new TextInputInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; })
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new TextInputInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; },
-					function(value:String):void { _object[fieldName] = value; })
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			var sliderEntry:SliderInspectorEntry = new SliderInspectorEntry(name, read, write, min, max, step, false);
+			sliderEntry.isValueClampingEnabled = false;
+			addEntry(sliderEntry);
 		}
 
-		private function addBlendModeEntry(fieldName:String, access:String):void
+		private function addStringEntry(name:String, read:Function, write:Function):void
 		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new BlendModeInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; })
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new BlendModeInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; },
-					function(value:String):void { _object[fieldName] = value; })
-				);
-			}
+			// check for "blendMode" keyword in name
+			if (name.indexOf("blendMode") != -1)
+				addEntry(new BlendModeInspectorEntry(name, read, write));
+			// check for "textureSmoothing" keyword in name
+			else if (name.indexOf("textureSmoothing") != -1)
+				addEntry(new TextureSmoothingInspectorEntry(name, read, write));
 			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+				addEntry(new TextInputInspectorEntry(name, read, write));
 		}
 
-		private function addTextureSmoothingEntry(fieldName:String, access:String):void
+		private function addTextureEntry(name:String, read:Function, write:Function):void
 		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new TextureSmoothingInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; })
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new TextureSmoothingInspectorEntry(fieldName,
-					function():String { return _object[fieldName]; },
-					function(value:String):void { _object[fieldName] = value; })
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
+			addEntry(new TextureInspectorEntry(name, null, read, write, false));
 		}
 
-		private function addTextureEntry(fieldName:String, access:String):void
+		private function addObjectReferenceEntry(name:String, read:Function):void
 		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new TextureInspectorEntry(fieldName, null,
-					function():Texture { return _object[fieldName]; },
-					null,
-					false)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new TextureInspectorEntry(fieldName, null,
-					function():Texture { return _object[fieldName]; },
-					function(value:Texture):void { _object[fieldName] = value; },
-					false)
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
-		}
-
-		private function addObjectReferenceEntry(fieldName:String, access:String):void
-		{
-			addEntry(new ObjectReferenceInspectorEntry(fieldName,
-				function():Object { return _object[fieldName]; },
+			addEntry(new ObjectReferenceInspectorEntry(name, read,
 				function():void
 				{
-					if (_object[fieldName] != null)
-						inspect(_object[fieldName], false, true);
+					var reference:Object = read();
+					if (reference != null)
+						inspect(reference, false, true);
 				})
 			);
 		}
@@ -707,28 +589,6 @@ package ch.adolio.display.ui.inspector.panel
 						inspect(object, false, true);
 				})
 			);
-		}
-
-		private function addColorEntry(fieldName:String, access:String):void
-		{
-			if (access == ACCESS_READ_ONLY)
-			{
-				addEntry(new ColorInspectorEntry(fieldName,
-					function():uint { return _object[fieldName]; },
-					null)
-				);
-			}
-			else if (access == ACCESS_READ_WRITE)
-			{
-				addEntry(new ColorInspectorEntry(fieldName,
-					function():uint { return _object[fieldName]; },
-					function(value:uint):void { _object[fieldName] = value; })
-				);
-			}
-			else
-			{
-				trace("Unsupported access for field '"+ fieldName +"': " + access);
-			}
 		}
 
 		//----------------------------------------------------------------------

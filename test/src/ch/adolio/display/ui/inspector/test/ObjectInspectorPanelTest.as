@@ -17,6 +17,7 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.InspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.LabelInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.ObjectReferenceInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
@@ -61,6 +62,8 @@ package ch.adolio.display.ui.inspector.test
 				testNoObject();
 				testDisplayObjectOverlay();
 				testOtherPanel();
+				testFailingMembers();
+				testStageMembers();
 				testDisposal();
 			}
 			finally
@@ -223,6 +226,62 @@ package ch.adolio.display.ui.inspector.test
 			Assert.isNull(_panel.parent, "Panel hidden without object");
 			Assert.isTrue(_panel.title == "", "No title without object: " + _panel.title);
 			Assert.equalsInt(_panel.body.entries.length, 0, "No entries without object");
+		}
+
+		private function testFailingMembers():void
+		{
+			var failingObject:FailingObject = new FailingObject();
+			try
+			{
+				// a member which cannot be read is shown with the reason, the others are inspected
+				_panel.object = failingObject;
+				var unreadableEntry:LabelInspectorEntry = findEntry("unreadable") as LabelInspectorEntry;
+				Assert.isNotNull(unreadableEntry, "Unreadable member shown as a label");
+				Assert.isTrue(unreadableEntry.valueLabel.text.indexOf("Unreadable member") != -1, "Read error shown: " + unreadableEntry.valueLabel.text);
+				Assert.isTrue(findEntry("plain") is SliderInspectorEntry, "Other members inspected");
+
+				// a member which cannot be read anymore keeps its last value
+				var unstableEntry:SliderInspectorEntry = findEntry("unstable") as SliderInspectorEntry;
+				failingObject.unstableValue = 3;
+				_panel.updateEntries();
+				Assert.equalsNumber(unstableEntry.getValue(), 3, 0, "Unstable member refreshed");
+				failingObject.areReadsFailing = true;
+				_panel.updateEntries();
+				Assert.equalsNumber(unstableEntry.getValue(), 3, 0, "Last value kept when the member cannot be read");
+
+				// a rejected value is not kept by the entry
+				var rejectingEntry:SliderInspectorEntry = findEntry("rejecting") as SliderInspectorEntry;
+				rejectingEntry.valueTextInput.text = "9";
+				rejectingEntry.valueTextInput.dispatchEventWith(FeathersEventType.ENTER);
+				Assert.equalsNumber(failingObject.rejectingValue, 5, 0, "Rejected value not applied");
+				Assert.equalsNumber(rejectingEntry.getValue(), 5, 0, "Entry back to the value of the object");
+			}
+			finally
+			{
+				_panel.close();
+			}
+		}
+
+		private function testStageMembers():void
+		{
+			try
+			{
+				// the transformations of the stage cannot be set
+				_panel.object = Starling.current.stage;
+				for each (var fieldName:String in ["x", "y", "width", "height", "scale", "scaleX", "scaleY", "rotation", "skewX", "skewY"])
+				{
+					var entry:SliderInspectorEntry = findEntry(fieldName) as SliderInspectorEntry;
+					Assert.isNotNull(entry, "Stage member '" + fieldName + "' inspected");
+					Assert.isFalse(entry.isEnabled, "Stage member '" + fieldName + "' read-only");
+				}
+
+				// its other members can
+				Assert.isTrue((findEntry("stageWidth") as SliderInspectorEntry).isEnabled, "Stage width editable");
+			}
+			finally
+			{
+				_panel.close();
+			}
 		}
 
 		private function testOtherPanel():void
