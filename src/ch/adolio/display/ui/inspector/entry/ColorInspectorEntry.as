@@ -63,6 +63,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_colorTextInput.text = ColorSelectorPanel.colorToHexString(color);
 			_colorTextInput.restrict = "0-9a-fA-FxX#";
+			_colorTextInput.isEditable = setterFunc != null;
 			_colorTextInput.validate();
 			addChild(_colorTextInput);
 
@@ -141,8 +142,9 @@ package ch.adolio.display.ui.inspector.entry
 
 		private function onTouched(e:TouchEvent):void
 		{
+			// the color selector is only offered to edit the color
 			var touch:Touch = e.getTouch(_previewContainer);
-			if (touch && touch.phase == TouchPhase.ENDED)
+			if (touch && touch.phase == TouchPhase.ENDED && _setterFunc != null)
 			{
 				if (!_colorPickerPanel)
 					_colorPickerPanel = new ColorSelectorPanel();

@@ -171,7 +171,7 @@ package ch.adolio.display.ui.inspector.test
 				// the color selector opens aside the panel, at the height of the touch
 				var preview:DisplayObject = findPreview(entry);
 				var touchPosition:Point = preview.localToGlobal(new Point(2, 2));
-				TestPanel.dispatchTouch(preview, TouchPhase.ENDED, touchPosition.x, touchPosition.y);
+				TouchSimulator.touch(preview, TouchPhase.ENDED, touchPosition.x, touchPosition.y);
 
 				var selector:ColorSelectorPanel = findChildOfType(rootLayer, ColorSelectorPanel) as ColorSelectorPanel;
 				Assert.isNotNull(selector, "Color selector opened");
@@ -212,10 +212,7 @@ package ch.adolio.display.ui.inspector.test
 }
 
 import ch.adolio.display.ui.inspector.panel.InspectorPanel;
-import starling.display.DisplayObject;
-import starling.events.Touch;
-import starling.events.TouchEvent;
-import starling.events.TouchPhase;
+import ch.adolio.display.ui.inspector.test.TouchSimulator;
 
 /** Panel simulating the touches of the user on its header & size grabber. */
 class TestPanel extends InspectorPanel
@@ -227,29 +224,12 @@ class TestPanel extends InspectorPanel
 
 	public function dragHeader(fromX:Number, fromY:Number, toX:Number, toY:Number):void
 	{
-		drag(_headerBackground, fromX, fromY, toX, toY);
+		TouchSimulator.drag(_headerBackground, fromX, fromY, toX, toY);
 	}
 
 	public function dragSizeGrabber(fromX:Number, fromY:Number, toX:Number, toY:Number):void
 	{
 		// the size grabber is the last child of the footer
-		drag(_footer.getChildAt(_footer.numChildren - 1), fromX, fromY, toX, toY);
-	}
-
-	private static function drag(target:DisplayObject, fromX:Number, fromY:Number, toX:Number, toY:Number):void
-	{
-		dispatchTouch(target, TouchPhase.BEGAN, fromX, fromY);
-		dispatchTouch(target, TouchPhase.MOVED, toX, toY);
-		dispatchTouch(target, TouchPhase.ENDED, toX, toY);
-	}
-
-	public static function dispatchTouch(target:DisplayObject, phase:String, globalX:Number, globalY:Number):void
-	{
-		var touch:Touch = new Touch(0);
-		touch.target = target;
-		touch.phase = phase;
-		touch.globalX = globalX;
-		touch.globalY = globalY;
-		target.dispatchEvent(new TouchEvent(TouchEvent.TOUCH, Vector.<Touch>([touch])));
+		TouchSimulator.drag(_footer.getChildAt(_footer.numChildren - 1), fromX, fromY, toX, toY);
 	}
 }

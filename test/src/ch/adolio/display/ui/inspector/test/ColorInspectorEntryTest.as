@@ -12,12 +12,16 @@ package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
 	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.ColorSelectorPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import feathers.controls.TextInput;
+	import feathers.core.FeathersControl;
 	import feathers.events.FeathersEventType;
+	import flash.geom.Point;
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
+	import starling.display.Sprite;
 
 	public class ColorInspectorEntryTest implements ITest
 	{
@@ -28,6 +32,7 @@ package ch.adolio.display.ui.inspector.test
 		{
 			testColor();
 			testTyping();
+			testReadOnly();
 		}
 
 		private function createEntry(isWritable:Boolean = true):ColorInspectorEntry
@@ -123,6 +128,45 @@ package ch.adolio.display.ui.inspector.test
 			}
 		}
 
+		private function testReadOnly():void
+		{
+			_color = 0x123456;
+			var entry:ColorInspectorEntry = createEntry(false);
+
+			InspectorConfiguration.ROOT_LAYER.addChild(entry);
+			try
+			{
+				Assert.isFalse(findTextInput(entry).isEditable, "Read-only entry not editable");
+
+				// no color selector for a read-only entry
+				var preview:DisplayObject = findPreview(entry);
+				var position:Point = preview.localToGlobal(new Point(2, 2));
+				TouchSimulator.tap(preview, position.x, position.y);
+				Assert.isNull(findChildOfType(InspectorConfiguration.ROOT_LAYER, ColorSelectorPanel), "No color selector for a read-only entry");
+			}
+			finally
+			{
+				entry.removeFromParent(true);
+			}
+
+			// a writable entry opens the color selector
+			var writableEntry:ColorInspectorEntry = createEntry();
+			InspectorConfiguration.ROOT_LAYER.addChild(writableEntry);
+			try
+			{
+				preview = findPreview(writableEntry);
+				position = preview.localToGlobal(new Point(2, 2));
+				TouchSimulator.tap(preview, position.x, position.y);
+				var selector:ColorSelectorPanel = findChildOfType(InspectorConfiguration.ROOT_LAYER, ColorSelectorPanel) as ColorSelectorPanel;
+				Assert.isNotNull(selector, "Color selector for a writable entry");
+				selector.close();
+			}
+			finally
+			{
+				writableEntry.removeFromParent(true);
+			}
+		}
+
 		//---------------------------------------------------------------------
 		//-- Helpers
 		//---------------------------------------------------------------------
@@ -130,6 +174,18 @@ package ch.adolio.display.ui.inspector.test
 		private static function findTextInput(entry:ColorInspectorEntry):TextInput
 		{
 			return findChildOfType(entry, TextInput) as TextInput;
+		}
+
+		private static function findPreview(entry:ColorInspectorEntry):DisplayObject
+		{
+			// the color preview is the only child which is not a Feathers component
+			for (var i:int = 0; i < entry.numChildren; i++)
+			{
+				if (entry.getChildAt(i) is Sprite && !(entry.getChildAt(i) is FeathersControl))
+					return entry.getChildAt(i);
+			}
+
+			throw new Error("No color preview.");
 		}
 
 		private static function findChildOfType(container:DisplayObjectContainer, type:Class):DisplayObject

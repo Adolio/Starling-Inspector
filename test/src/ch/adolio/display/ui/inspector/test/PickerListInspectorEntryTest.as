@@ -150,6 +150,11 @@ package ch.adolio.display.ui.inspector.test
 			{
 				entry.removeFromParent(true);
 			}
+
+			// read-only
+			var readOnlyEntry:BlendModeInspectorEntry = new BlendModeInspectorEntry("Read-only", function():String { return BlendMode.ADD; });
+			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only blend mode entry disabled");
+			readOnlyEntry.dispose();
 		}
 
 		private function testTextureSmoothing():void
@@ -171,6 +176,11 @@ package ch.adolio.display.ui.inspector.test
 			{
 				entry.removeFromParent(true);
 			}
+
+			// read-only
+			var readOnlyEntry:TextureSmoothingInspectorEntry = new TextureSmoothingInspectorEntry("Read-only", function():String { return TextureSmoothing.NONE; });
+			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only smoothing entry disabled");
+			readOnlyEntry.dispose();
 		}
 
 		private static function findIndexOfValue(pickerList:PickerList, value:Object):int

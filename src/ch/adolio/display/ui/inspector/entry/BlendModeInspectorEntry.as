@@ -28,17 +28,15 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function BlendModeInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
+			// no setter for a read-only entry
 			super(title, BLEND_MODE_ITEMS,
 				function():String
 				{
 					return getterFunc();
 				},
-				function(object:Object):void
+				setterFunc == null ? null : function(object:Object):void
 				{
-					if (setterFunc)
-					{
-						setterFunc(object.value);
-					}
+					setterFunc(object.value);
 				}
 			);
 		}
