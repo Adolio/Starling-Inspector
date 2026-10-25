@@ -33,6 +33,7 @@ package ch.adolio.display.ui.inspector.test
 			testColor();
 			testTyping();
 			testReadOnly();
+			testSmallHeight();
 		}
 
 		private function createEntry(isWritable:Boolean = true):ColorInspectorEntry
@@ -164,6 +165,23 @@ package ch.adolio.display.ui.inspector.test
 			finally
 			{
 				writableEntry.removeFromParent(true);
+			}
+		}
+
+		private function testSmallHeight():void
+		{
+			// an entry height leaving no room for the color preview
+			var preferredHeight:Number = InspectorConfiguration.ENTRY_PREFERRED_HEIGHT;
+			InspectorConfiguration.ENTRY_PREFERRED_HEIGHT = 4;
+			try
+			{
+				var entry:ColorInspectorEntry = createEntry();
+				Assert.isTrue(findPreview(entry).height > 0, "Color preview shown");
+				entry.dispose();
+			}
+			finally
+			{
+				InspectorConfiguration.ENTRY_PREFERRED_HEIGHT = preferredHeight;
 			}
 		}
 

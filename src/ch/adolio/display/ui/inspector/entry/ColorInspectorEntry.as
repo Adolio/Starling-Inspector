@@ -67,10 +67,10 @@ package ch.adolio.display.ui.inspector.entry
 			_colorTextInput.validate();
 			addChild(_colorTextInput);
 
-			// color preview
-			var previewSize:Number = _colorTextInput.height;
-			_previewContainer = new Sprite();
+			// color preview, kept visible when the text input has little or no height
 			var bgMargin:Number = 2;
+			var previewSize:Number = Math.max(_colorTextInput.height, 2 * bgMargin + 1);
+			_previewContainer = new Sprite();
 			var previewBackground:Quad = new Quad(previewSize, previewSize, 0x0);
 			_previewContainer.addChild(previewBackground);
 			_previewColor = new Quad(previewSize - 2*bgMargin, previewSize - 2*bgMargin, color);
