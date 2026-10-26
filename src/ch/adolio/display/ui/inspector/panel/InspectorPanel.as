@@ -341,7 +341,10 @@ package ch.adolio.display.ui.inspector.panel
 			if (!_isDraggable)
 				return;
 
-			var touch:Touch = e.touches[0];
+			// the touch on the header or the footer, other touches being elsewhere
+			var touch:Touch = e.getTouch(e.currentTarget as DisplayObject);
+			if (!touch)
+				return;
 
 			switch (touch.phase)
 			{
@@ -373,7 +376,9 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function onBottomSideTouched(e:TouchEvent):void
 		{
-			var touch:Touch = e.touches[0];
+			var touch:Touch = e.getTouch(_sizeGrabber);
+			if (!touch)
+				return;
 
 			switch (touch.phase)
 			{

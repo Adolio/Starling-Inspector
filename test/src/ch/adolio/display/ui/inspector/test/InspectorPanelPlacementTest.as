@@ -23,6 +23,7 @@ package ch.adolio.display.ui.inspector.test
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
 	import starling.display.Sprite;
+	import starling.events.Touch;
 	import starling.events.TouchPhase;
 
 	/**
@@ -51,6 +52,7 @@ package ch.adolio.display.ui.inspector.test
 				testOversizedPanel();
 				testDragging();
 				testResizing();
+				testTouchesElsewhere();
 				testFreePanel();
 			}
 			finally
@@ -144,6 +146,33 @@ package ch.adolio.display.ui.inspector.test
 			panel.removeFromParent(true);
 		}
 
+		private function testTouchesElsewhere():void
+		{
+			var panel:TestPanel = new TestPanel();
+			_layer.addChild(panel);
+			panel.width = 200;
+			panel.height = 150;
+			panel.x = _screen.left + 10;
+			panel.y = _screen.top + 10;
+
+			// another finger moving elsewhere, first in the events
+			var elsewhere:Sprite = new Sprite();
+			var otherTouches:Vector.<Touch> = Vector.<Touch>([TouchSimulator.createTouch(1, elsewhere, TouchPhase.MOVED, 900, 700)]);
+
+			// the touch on the header drives the dragging
+			var grab:Point = panel.localToGlobal(new Point(5, 5));
+			panel.dragHeader(grab.x, grab.y, grab.x + 40, grab.y + 20, otherTouches);
+			Assert.equalsNumber(panel.x, _screen.left + 10 + 80, EPSILON, "Panel x after dragging along another touch");
+			Assert.equalsNumber(panel.y, _screen.top + 10 + 40, EPSILON, "Panel y after dragging along another touch");
+
+			// the touch on the size grabber drives the resizing
+			grab = panel.localToGlobal(new Point(198, 148));
+			panel.dragSizeGrabber(grab.x, grab.y, grab.x + 40, grab.y + 20, otherTouches);
+			Assert.equalsNumber(panel.width, 200 + 80, EPSILON, "Panel width after resizing along another touch");
+			Assert.equalsNumber(panel.height, 150 + 40, EPSILON, "Panel height after resizing along another touch");
+			panel.removeFromParent(true);
+		}
+
 		private function testFreePanel():void
 		{
 			var panel:TestPanel = new TestPanel();
@@ -213,6 +242,7 @@ package ch.adolio.display.ui.inspector.test
 
 import ch.adolio.display.ui.inspector.panel.InspectorPanel;
 import ch.adolio.display.ui.inspector.test.TouchSimulator;
+import starling.events.Touch;
 
 /** Panel simulating the touches of the user on its header & size grabber. */
 class TestPanel extends InspectorPanel
@@ -222,14 +252,14 @@ class TestPanel extends InspectorPanel
 		_staysInScreenBounds = value;
 	}
 
-	public function dragHeader(fromX:Number, fromY:Number, toX:Number, toY:Number):void
+	public function dragHeader(fromX:Number, fromY:Number, toX:Number, toY:Number, otherTouches:Vector.<Touch> = null):void
 	{
-		TouchSimulator.drag(_headerBackground, fromX, fromY, toX, toY);
+		TouchSimulator.drag(_headerBackground, fromX, fromY, toX, toY, otherTouches);
 	}
 
-	public function dragSizeGrabber(fromX:Number, fromY:Number, toX:Number, toY:Number):void
+	public function dragSizeGrabber(fromX:Number, fromY:Number, toX:Number, toY:Number, otherTouches:Vector.<Touch> = null):void
 	{
 		// the size grabber is the last child of the footer
-		TouchSimulator.drag(_footer.getChildAt(_footer.numChildren - 1), fromX, fromY, toX, toY);
+		TouchSimulator.drag(_footer.getChildAt(_footer.numChildren - 1), fromX, fromY, toX, toY, otherTouches);
 	}
 }

@@ -17,33 +17,45 @@ package ch.adolio.display.ui.inspector.test
 
 	/**
 	 * Simulates the touches of the user, by dispatching touch events on the touched objects.
+	 *
+	 * <p>Other touches can be given to be part of the same events (listed first), as Starling does for the touches of
+	 * other fingers or of a hovering mouse elsewhere.</p>
 	 */
 	public class TouchSimulator
 	{
-		/** Dispatches a touch of a given phase at a global position on a target. */
-		public static function touch(target:DisplayObject, phase:String, globalX:Number, globalY:Number):void
+		/** Creates a touch of a given phase at a global position on a target. */
+		public static function createTouch(id:int, target:DisplayObject, phase:String, globalX:Number, globalY:Number, tapCount:int = 0):Touch
 		{
-			var touch:Touch = new Touch(0);
+			var touch:Touch = new Touch(id);
 			touch.target = target;
 			touch.phase = phase;
 			touch.globalX = globalX;
 			touch.globalY = globalY;
-			target.dispatchEvent(new TouchEvent(TouchEvent.TOUCH, Vector.<Touch>([touch])));
+			touch.tapCount = tapCount;
+			return touch;
 		}
 
-		/** Dispatches a tap (beginning & end) at a global position on a target. */
-		public static function tap(target:DisplayObject, globalX:Number, globalY:Number):void
+		/** Dispatches a touch of a given phase at a global position on a target. */
+		public static function touch(target:DisplayObject, phase:String, globalX:Number, globalY:Number, otherTouches:Vector.<Touch> = null, tapCount:int = 0):void
 		{
-			touch(target, TouchPhase.BEGAN, globalX, globalY);
-			touch(target, TouchPhase.ENDED, globalX, globalY);
+			var touches:Vector.<Touch> = otherTouches ? otherTouches.concat() : new Vector.<Touch>();
+			touches.push(createTouch(0, target, phase, globalX, globalY, tapCount));
+			target.dispatchEvent(new TouchEvent(TouchEvent.TOUCH, touches));
+		}
+
+		/** Dispatches a tap (beginning & end) at a global position on a target, being the n-th tap of a series. */
+		public static function tap(target:DisplayObject, globalX:Number, globalY:Number, otherTouches:Vector.<Touch> = null, tapCount:int = 1):void
+		{
+			touch(target, TouchPhase.BEGAN, globalX, globalY, otherTouches, tapCount);
+			touch(target, TouchPhase.ENDED, globalX, globalY, otherTouches, tapCount);
 		}
 
 		/** Dispatches a drag from a global position to another on a target. */
-		public static function drag(target:DisplayObject, fromX:Number, fromY:Number, toX:Number, toY:Number):void
+		public static function drag(target:DisplayObject, fromX:Number, fromY:Number, toX:Number, toY:Number, otherTouches:Vector.<Touch> = null):void
 		{
-			touch(target, TouchPhase.BEGAN, fromX, fromY);
-			touch(target, TouchPhase.MOVED, toX, toY);
-			touch(target, TouchPhase.ENDED, toX, toY);
+			touch(target, TouchPhase.BEGAN, fromX, fromY, otherTouches);
+			touch(target, TouchPhase.MOVED, toX, toY, otherTouches);
+			touch(target, TouchPhase.ENDED, toX, toY, otherTouches);
 		}
 	}
 }

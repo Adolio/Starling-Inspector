@@ -47,6 +47,11 @@ package ch.adolio.display.ui.inspector.panel.asset
 		private var _previewImageBackground:Quad;
 
 		// signals
+
+		/**
+		 * Dispatched at the end of a tap on the item, with the item & whether the selection is validated directly
+		 * (second tap of a double tap).
+		 */
 		public var selected:Signal = new Signal(AssetManagerTextureListItem, Boolean);
 
 		/**
@@ -231,23 +236,13 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		protected function onTouched(e:TouchEvent):void
 		{
-			var touch:Touch = e.touches[0];
-
-			// double tap detection
-			if (touch.tapCount == 2)
-			{
-				isSelected = true;
-				selected.dispatch(this, true);
+			// selected at the end of a tap on the item, a double tap validating the selection directly
+			var touch:Touch = e.getTouch(this, TouchPhase.ENDED);
+			if (!touch)
 				return;
-			}
 
-			switch (touch.phase)
-			{
-				case TouchPhase.ENDED:
-					isSelected = true;
-					selected.dispatch(this, false);
-				break;
-			}
+			isSelected = true;
+			selected.dispatch(this, touch.tapCount == 2);
 		}
 	}
 }

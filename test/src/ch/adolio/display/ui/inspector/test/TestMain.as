@@ -90,6 +90,7 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new InspectorTabPanelTest());
 			_testsRunner.addTest(new AssetTextureImportPanelTest());
 			_testsRunner.addTest(new AssetManagerTexturesPickerPanelTest());
+			_testsRunner.addTest(new AssetManagerTextureListItemTest());
 		}
 
 		private function printResults(testsResult:TestsResult):void
