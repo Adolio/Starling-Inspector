@@ -42,7 +42,8 @@ seconds fails.
   `FeathersEventType.ENTER` or `FOCUS_OUT` on a text input)
 - Feathers components are not validated on their own (the juggler does not advance): call `validate()` before checking
   a size that depends on a later validation
-- Test the texture importation through `AssetTextureImportPanel.importBitmap`: the file selection opens a native dialog
+- Test the texture importation through `AssetTextureImportPanel.importBitmap`, or `importFile` with files written to a
+  temporary directory: the file selection opens a native dialog
 - Keep loops out of `finally` blocks, in a method called from the block: the compiler can make a `finally` block
   containing a `for each` loop rethrow the loop index instead of the pending error
 
@@ -64,6 +65,7 @@ seconds fails.
 | `DisplayListInspectorPanelTest` | Tree items with & without the root, parents of nested items, ignore list applied on refresh, selected object inspected by the object inspector once on stage & before stage addition, selection & inspection (navigation included) kept by a refresh, object inspector hidden by a deselection, height following the tree (limited by the screen) |
 | `InspectorTabPanelTest` | Tabs added, first tab selected by default & shown on stage, tab selection (through the panel & the tab bar, before & after stage addition), replacement of the selected & of another tab body (replaced bodies disposed), all tab bodies disposed with the panel, tab body replaced & tab selected while the panel is added to the stage, height following the tallest tab body (entries added after the tabs, same height for every tab), set height kept when adding a tab |
 | `AssetTextureImportPanelTest` | Bitmap imported as a texture of the asset manager under its alias (notified, panel closed & disposed), importation refused for a taken alias (existing texture kept, error naming the alias, panel kept open & usable) & for a size which is not a power of two while required |
+| `AssetTextureImportFileTest` | Image file in a path with spaces & accents imported under the file name (without extension, or whole), importation refused with an error naming the file for a file which is not an image, a SWF file (its code not run) & a missing file (panel kept open), nothing imported by a panel closed while loading |
 | `AssetManagerTexturesPickerPanelTest` | Title without power of two flag, picker disposed when closed with its listeners released |
 | `AssetManagerTextureListItemTest` | Selection by a tap, direct validation once by a double tap, no selection by a hover, a move or a touch elsewhere, smaller properties text without changing the styles of the theme, item created without theme |
 

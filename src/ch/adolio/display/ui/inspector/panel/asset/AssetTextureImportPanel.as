@@ -20,12 +20,15 @@ package ch.adolio.display.ui.inspector.panel.asset
 	import flash.display.Loader;
 	import flash.display3D.Context3DTextureFormat;
 	import flash.events.Event;
+	import flash.events.IOErrorEvent;
 	import flash.filesystem.File;
+	import flash.filesystem.FileMode;
+	import flash.filesystem.FileStream;
 	import flash.net.FileFilter;
-	import flash.net.URLRequest;
+	import flash.system.LoaderContext;
+	import flash.utils.ByteArray;
 	import org.osflash.signals.Signal;
 	import starling.assets.AssetManager;
-	import starling.events.Event;
 	import starling.textures.Texture;
 
 	/**
@@ -45,7 +48,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		private var _currentFileRef:File;
 		private var _loader:Loader;
-		private var _loadingTexturePath:String;
+		private var _loadingFile:File;
 		private var _importErrorMessage:String;
 
 		private var _importErrorEntry:LabelInspectorEntry;
@@ -100,44 +103,127 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		private function selectFile():void
 		{
+			releaseFileSelection();
+
 			_currentFileRef = new File();
-			_currentFileRef.browse([new FileFilter("Image", "*.png;*.jpg;*.gif")]);
 			_currentFileRef.addEventListener(flash.events.Event.SELECT, onFileSelected);
 			_currentFileRef.addEventListener(flash.events.Event.CANCEL, onFileSelectionCanceled);
+			_currentFileRef.browse([new FileFilter("Image", "*.png;*.jpg;*.gif")]);
+		}
+
+		private function releaseFileSelection():void
+		{
+			if (!_currentFileRef)
+				return;
+
+			_currentFileRef.removeEventListener(flash.events.Event.SELECT, onFileSelected);
+			_currentFileRef.removeEventListener(flash.events.Event.CANCEL, onFileSelectionCanceled);
+			_currentFileRef = null;
 		}
 
 		private function onFileSelectionCanceled(e:flash.events.Event):void
 		{
-			_currentFileRef = null;
+			releaseFileSelection();
 		}
 
 		private function onFileSelected(e:flash.events.Event):void
 		{
-			_currentFileRef.removeEventListener(starling.events.Event.SELECT, onFileSelected);
+			var file:File = _currentFileRef;
+			releaseFileSelection();
 
-			loadTextureFile(_currentFileRef.nativePath);
+			importFile(file);
 		}
 
-		private function loadTextureFile(texturePath:String):void
+		/**
+		 * Imports an image file (PNG, JPEG or GIF) as a texture of the asset manager, named after the file without its
+		 * extension, once the file is loaded (see <code>importBitmap</code>).
+		 *
+		 * <p>The import is refused, with the reason shown in the panel, when the file cannot be read or is not an image,
+		 * and for the reasons of <code>importBitmap</code>. The image is loaded from the content of the file without
+		 * allowing code, so that a file which is not an image never runs.</p>
+		 *
+		 * @param file The image file to import
+		 */
+		public function importFile(file:File):void
 		{
-			trace("[Asset Manager Texture Picker Body] Loading texture...");
+			// reset error & any loading in progress
+			showImportError("");
+			releaseLoader();
 
-			// create the loader
+			// read the file
+			var bytes:ByteArray = new ByteArray();
+			var stream:FileStream = new FileStream();
+			try
+			{
+				stream.open(file, FileMode.READ);
+				stream.readBytes(bytes);
+			}
+			catch (error:Error)
+			{
+				showImportError("ERROR: '" + file.name + "' cannot be read!");
+				return;
+			}
+			finally
+			{
+				stream.close();
+			}
+
+			// load the image from the content
+			_loadingFile = file;
 			_loader = new Loader();
+			_loader.contentLoaderInfo.addEventListener(flash.events.Event.COMPLETE, onLoadingCompleted);
+			_loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, onLoadingFailed);
 
-			// load the texture
-			_loadingTexturePath = texturePath;
-			_loader.load(new URLRequest(texturePath));
-
-			// when texture is loaded
-			_loader.contentLoaderInfo.addEventListener(flash.events.Event.COMPLETE, onComplete);
+			var context:LoaderContext = new LoaderContext();
+			context.allowCodeImport = false;
+			try
+			{
+				_loader.loadBytes(bytes, context);
+			}
+			catch (error:Error)
+			{
+				// code content (SWF) refused
+				refuseLoadingFile();
+			}
 		}
 
-		private function onComplete(e:flash.events.Event):void
+		private function onLoadingCompleted(e:flash.events.Event):void
 		{
+			var bitmap:Bitmap = _loader.content as Bitmap;
+			if (!bitmap)
+			{
+				refuseLoadingFile();
+				return;
+			}
+
 			// the file name without extension is the alias of the texture
-			var filename:String = new File(_loadingTexturePath).name;
-			importBitmap(_loader.content as Bitmap, filename.substr(0, filename.lastIndexOf('.')));
+			var fileName:String = _loadingFile.name;
+			var extensionIndex:int = fileName.lastIndexOf(".");
+			releaseLoader();
+
+			importBitmap(bitmap, extensionIndex > 0 ? fileName.substr(0, extensionIndex) : fileName);
+		}
+
+		private function onLoadingFailed(e:IOErrorEvent):void
+		{
+			refuseLoadingFile();
+		}
+
+		private function refuseLoadingFile():void
+		{
+			showImportError("ERROR: '" + _loadingFile.name + "' is not a supported image!");
+			releaseLoader();
+		}
+
+		private function releaseLoader():void
+		{
+			if (!_loader)
+				return;
+
+			_loader.contentLoaderInfo.removeEventListener(flash.events.Event.COMPLETE, onLoadingCompleted);
+			_loader.contentLoaderInfo.removeEventListener(IOErrorEvent.IO_ERROR, onLoadingFailed);
+			_loader = null;
+			_loadingFile = null;
 		}
 
 		/**
@@ -195,10 +281,9 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		override public function dispose():void
 		{
-			// stop a loading in progress & release the listeners of the importation
-			if (_loader)
-				_loader.contentLoaderInfo.removeEventListener(flash.events.Event.COMPLETE, onComplete);
-
+			// release the listeners of a file selection or a loading in progress & of the importation
+			releaseFileSelection();
+			releaseLoader();
 			textureImported.removeAll();
 
 			super.dispose();
