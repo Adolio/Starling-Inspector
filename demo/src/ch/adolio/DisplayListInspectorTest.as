@@ -42,7 +42,6 @@ package ch.adolio
 
 			// inspect the bird at startup
 			_displayListInspectorPanel.selectObject(_bird);
-			ObjectInspectorPanel.instance.object = _bird; // this line is needed only because the display list inspector events listener are not yet registered
 
 			// register to events
 			Starling.current.stage.addEventListener(TouchEvent.TOUCH, onTouch);

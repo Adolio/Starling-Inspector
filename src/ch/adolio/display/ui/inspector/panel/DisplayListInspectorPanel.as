@@ -49,6 +49,9 @@ package ch.adolio.display.ui.inspector.panel
 			_tree = new Tree();
 			addEntry(_tree);
 
+			// the selection drives the object inspector, the panel being shown or not
+			_tree.addEventListener(Event.CHANGE, onSelectedItemChanged);
+
 			_tree.itemRendererFactory = function():ITreeItemRenderer
 			{
 				var itemRenderer:DefaultTreeItemRenderer = new DefaultTreeItemRenderer();
@@ -132,22 +135,6 @@ package ch.adolio.display.ui.inspector.panel
 					}
 				}
 			}
-		}
-
-		override protected function onAddedToStage(e:Event):void
-		{
-			super.onAddedToStage(e);
-
-			// register to events
-			_tree.addEventListener(Event.CHANGE, onSelectedItemChanged);
-		}
-
-		override protected function onRemovedFromStage(e:Event):void
-		{
-			super.onRemovedFromStage(e);
-
-			// unregister from events
-			_tree.removeEventListener(Event.CHANGE, onSelectedItemChanged);
 		}
 
 		public function selectObject(object:DisplayObject):void

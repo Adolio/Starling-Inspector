@@ -35,6 +35,7 @@ package ch.adolio.display.ui.inspector.test
 			{
 				testTreeWithRoot();
 				testTreeWithoutRoot();
+				testSelectionBeforeStage();
 				testHeightFromContent();
 			}
 			finally
@@ -145,6 +146,23 @@ package ch.adolio.display.ui.inspector.test
 			finally
 			{
 				panel.removeFromParent(true);
+			}
+		}
+
+		private function testSelectionBeforeStage():void
+		{
+			ObjectInspectorPanel.instance.close();
+			var panel:DisplayListInspectorPanel = new DisplayListInspectorPanel(_scene, true);
+			try
+			{
+				// a selection made before the panel is shown inspects the object
+				panel.selectObject(_quad);
+				Assert.isTrue(ObjectInspectorPanel.instance.object == _quad, "Object selected before stage addition inspected");
+			}
+			finally
+			{
+				ObjectInspectorPanel.instance.close();
+				panel.dispose();
 			}
 		}
 
