@@ -57,6 +57,10 @@ package ch.adolio.display.ui.inspector.panel
 			return inspectorSeparatorEntry;
 		}
 
+		/**
+		 * Adds an entry, shown in the entries container. A body without entries container (set by subclasses, as
+		 * <code>DefaultInspectorBody</code> does) keeps the entry without showing it.
+		 */
 		public function addEntry(entry:DisplayObject):void
 		{
 			// setup width
@@ -74,9 +78,16 @@ package ch.adolio.display.ui.inspector.panel
 				_entriesContainer.addChild(entry);
 		}
 
+		/**
+		 * Removes the entries, leaving the other children of the entries container.
+		 *
+		 * @param dispose Whether to dispose the entries as well
+		 */
 		public function removeEntries(dispose:Boolean = false):void
 		{
-			_entriesContainer.removeChildren(0, -1, dispose);
+			for each (var entry:DisplayObject in _entries)
+				entry.removeFromParent(dispose);
+
 			_entries.length = 0;
 		}
 
@@ -85,9 +96,28 @@ package ch.adolio.display.ui.inspector.panel
 			return _entries;
 		}
 
+		/**
+		 * Sorts the entries by title (by name for display objects which are not inspector entries), and shows them in
+		 * that order, in the places of the entries container where entries are.
+		 */
 		public function sortEntriesAlphabetically():void
 		{
-			_entriesContainer.sortChildren(entriesSorting);
+			_entries.sort(entriesSorting);
+
+			if (!_entriesContainer)
+				return;
+
+			// order of the children, the entries taking the places of entries
+			var children:Vector.<DisplayObject> = new Vector.<DisplayObject>();
+			var entryIndex:int = 0;
+			for (var i:int = 0; i < _entriesContainer.numChildren; i++)
+			{
+				var child:DisplayObject = _entriesContainer.getChildAt(i);
+				children.push(_entries.indexOf(child) != -1 ? _entries[entryIndex++] : child);
+			}
+
+			for (i = 0; i < children.length; i++)
+				_entriesContainer.setChildIndex(children[i], i);
 		}
 
 		public function entriesSorting(a:DisplayObject, b:DisplayObject):Number
