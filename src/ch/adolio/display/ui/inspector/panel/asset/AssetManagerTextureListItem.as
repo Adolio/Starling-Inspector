@@ -20,6 +20,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 	import starling.events.Touch;
 	import starling.events.TouchEvent;
 	import starling.events.TouchPhase;
+	import starling.text.TextFormat;
 	import starling.textures.SubTexture;
 	import starling.textures.Texture;
 	import starling.utils.Align;
@@ -77,8 +78,16 @@ package ch.adolio.display.ui.inspector.panel.asset
 			_texturePropertiesLabel.y = ITEM_PADDING;
 			_texturePropertiesLabel.width = _background.width - ITEM_PADDING * 2;
 			_texturePropertiesLabel.validate();
-			_texturePropertiesLabel.fontStyles.horizontalAlign = Align.RIGHT;
-			_texturePropertiesLabel.fontStyles.size *= 0.8;
+
+			// smaller & right aligned text, changing a copy of the text format which the theme may share
+			if (_texturePropertiesLabel.fontStyles)
+			{
+				var fontStyles:TextFormat = _texturePropertiesLabel.fontStyles.clone();
+				fontStyles.horizontalAlign = Align.RIGHT;
+				fontStyles.size *= 0.8;
+				_texturePropertiesLabel.fontStyles = fontStyles;
+			}
+
 			setupTexturePropertiesLabel();
 			_texturePropertiesLabel.validate();
 			addChild(_texturePropertiesLabel);

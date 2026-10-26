@@ -65,7 +65,7 @@ seconds fails.
 | `InspectorTabPanelTest` | Tabs added, first tab selected by default & shown on stage, tab selection (through the panel & the tab bar, before & after stage addition), replacement of the selected & of another tab body (replaced bodies disposed), all tab bodies disposed with the panel, tab body replaced & tab selected while the panel is added to the stage, height following the tallest tab body (entries added after the tabs, same height for every tab), set height kept when adding a tab |
 | `AssetTextureImportPanelTest` | Bitmap imported as a texture of the asset manager under its alias (notified, panel closed & disposed), importation refused for a taken alias (existing texture kept, error naming the alias, panel kept open & usable) & for a size which is not a power of two while required |
 | `AssetManagerTexturesPickerPanelTest` | Title without power of two flag, picker disposed when closed with its listeners released |
-| `AssetManagerTextureListItemTest` | Selection by a tap, direct validation once by a double tap, no selection by a hover, a move or a touch elsewhere |
+| `AssetManagerTextureListItemTest` | Selection by a tap, direct validation once by a double tap, no selection by a hover, a move or a touch elsewhere, smaller properties text without changing the styles of the theme, item created without theme |
 
 When fixing a bug, add a test reproducing it first.
 
