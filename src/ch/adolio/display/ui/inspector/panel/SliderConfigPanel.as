@@ -47,21 +47,51 @@ package ch.adolio.display.ui.inspector.panel
 
 		override protected function createEntries():void
 		{
-			// create sliders
+			// create text inputs, a text which is not a number leaving its value as it is
 			_minTextInput = new TextInputInspectorEntry("Min",
 				function():String { return _min.toString(); },
-				function(value:String):void { _min = parseFloat(value); minChanged.dispatch(_min); });
+				function(text:String):void
+				{
+					var value:Number = parseValue(text);
+					if (!isNaN(value))
+					{
+						_min = value;
+						minChanged.dispatch(_min);
+					}
+				});
 			addEntry(_minTextInput);
 
 			_maxTextInput = new TextInputInspectorEntry("Max",
 				function():String { return _max.toString(); },
-				function(value:String):void { _max = parseFloat(value); maxChanged.dispatch(_max); });
+				function(text:String):void
+				{
+					var value:Number = parseValue(text);
+					if (!isNaN(value))
+					{
+						_max = value;
+						maxChanged.dispatch(_max);
+					}
+				});
 			addEntry(_maxTextInput);
 
 			_stepTextInput = new TextInputInspectorEntry("Step",
 				function():String { return _step.toString(); },
-				function(value:String):void { _step = parseFloat(value); stepChanged.dispatch(_step); });
+				function(text:String):void
+				{
+					var value:Number = parseValue(text);
+					if (!isNaN(value))
+					{
+						_step = value;
+						stepChanged.dispatch(_step);
+					}
+				});
 			addEntry(_stepTextInput);
+		}
+
+		/** Returns the number of a text, <code>NaN</code> when the text is not a number (an empty text included). */
+		private static function parseValue(text:String):Number
+		{
+			return text != null && text.length > 0 ? Number(text) : NaN;
 		}
 
 		public function set min(value:Number):void

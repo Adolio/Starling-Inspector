@@ -11,10 +11,17 @@
 package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
+	import ch.adolio.display.ui.inspector.entry.InspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.SliderConfigPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import feathers.controls.Button;
 	import feathers.events.FeathersEventType;
+	import starling.display.DisplayObject;
+	import starling.display.DisplayObjectContainer;
+	import starling.events.Event;
 
 	public class SliderInspectorEntryTest implements ITest
 	{
@@ -51,6 +58,92 @@ package ch.adolio.display.ui.inspector.test
 
 			testReadOnly();
 			testPrecision();
+			testConfigPanel();
+		}
+
+		private function testConfigPanel():void
+		{
+			var value:Number = 0.5;
+			var setterCalls:int = 0;
+			var entry:SliderInspectorEntry = new SliderInspectorEntry("Configurable",
+				function():Number { return value; },
+				function(newValue:Number):void { value = newValue; setterCalls++; },
+				0, 1, 0.1, true);
+
+			InspectorConfiguration.ROOT_LAYER.addChild(entry);
+			var configPanel:SliderConfigPanel;
+			try
+			{
+				// the configuration button opens the configuration panel
+				(findChild(entry, function(child:DisplayObject):Boolean { return child is Button && (child as Button).label == "c"; }) as Button).dispatchEventWith(Event.TRIGGERED);
+				configPanel = findChild(InspectorConfiguration.ROOT_LAYER, function(child:DisplayObject):Boolean { return child is SliderConfigPanel; }) as SliderConfigPanel;
+				Assert.isNotNull(configPanel, "Configuration panel opened");
+				var minInput:TextInputInspectorEntry = findConfigEntry(configPanel, "Min");
+				var maxInput:TextInputInspectorEntry = findConfigEntry(configPanel, "Max");
+				var stepInput:TextInputInspectorEntry = findConfigEntry(configPanel, "Step");
+
+				// texts which are not numbers leave the limits as they are
+				for each (var text:String in ["", "-", "abc"])
+				{
+					minInput.textInput.text = text;
+					maxInput.textInput.text = text;
+					stepInput.textInput.text = text;
+					Assert.equalsNumber(entry.slider.minimum, 0, 0, "Minimum kept for the text '" + text + "'");
+					Assert.equalsNumber(entry.slider.maximum, 1, 0, "Maximum kept for the text '" + text + "'");
+					Assert.equalsNumber(entry.slider.step, 0.1, 0, "Step kept for the text '" + text + "'");
+				}
+
+				// limits leaving the value within them
+				minInput.textInput.text = "0.2";
+				maxInput.textInput.text = "0.9";
+				stepInput.textInput.text = "0.05";
+				Assert.equalsNumber(entry.slider.minimum, 0.2, EPSILON, "Minimum applied");
+				Assert.equalsNumber(entry.slider.maximum, 0.9, EPSILON, "Maximum applied");
+				Assert.equalsNumber(entry.slider.step, 0.05, EPSILON, "Step applied");
+				Assert.equalsNumber(value, 0.5, 0, "Value within the limits kept");
+				Assert.equalsInt(setterCalls, 0, "No setter call for limits leaving the value within them");
+
+				// limits clamping the value apply it to the object
+				minInput.textInput.text = "0.7";
+				Assert.equalsNumber(value, 0.7, EPSILON, "Value clamped to the new minimum");
+				Assert.equalsNumber(entry.getValue(), 0.7, EPSILON, "Entry value clamped to the new minimum");
+				maxInput.textInput.text = "0.8";
+				minInput.textInput.text = "0.75";
+				Assert.equalsNumber(value, 0.75, EPSILON, "Value clamped to the minimum again");
+				entry.setValue(0.8);
+				value = 0.8;
+				maxInput.textInput.text = "0.78";
+				Assert.equalsNumber(value, 0.78, EPSILON, "Value clamped to the new maximum");
+			}
+			finally
+			{
+				if (configPanel)
+					configPanel.close();
+
+				entry.removeFromParent(true);
+			}
+		}
+
+		private static function findConfigEntry(configPanel:SliderConfigPanel, title:String):TextInputInspectorEntry
+		{
+			for each (var entry:DisplayObject in configPanel.body.entries)
+			{
+				if (entry is InspectorEntry && (entry as InspectorEntry).title == title)
+					return entry as TextInputInspectorEntry;
+			}
+
+			throw new Error("No configuration entry '" + title + "'.");
+		}
+
+		private static function findChild(container:DisplayObjectContainer, isSearched:Function):DisplayObject
+		{
+			for (var i:int = 0; i < container.numChildren; i++)
+			{
+				if (isSearched(container.getChildAt(i)))
+					return container.getChildAt(i);
+			}
+
+			return null;
 		}
 
 		private function testInitialState():void

@@ -356,7 +356,7 @@ package ch.adolio.display.ui.inspector.entry
 				return;
 
 			_slider.minimum = value;
-			setValue(_slider.value);
+			updateValueWithLimits();
 		}
 
 		private function onMaxValueChanged(value:Number):void
@@ -365,7 +365,7 @@ package ch.adolio.display.ui.inspector.entry
 				return;
 
 			_slider.maximum = value;
-			setValue(_slider.value);
+			updateValueWithLimits();
 		}
 
 		private function onStepValueChanged(value:Number):void
@@ -374,7 +374,18 @@ package ch.adolio.display.ui.inspector.entry
 				return;
 
 			_slider.step = value;
-			setValue(_slider.value);
+			setValue(_value);
+		}
+
+		/** Updates the value with new limits (clamped if clamping is enabled), applied to the object when it changed. */
+		private function updateValueWithLimits():void
+		{
+			var previousValue:Number = _value;
+			var value:Number = _isValueClampingEnabled ? InspectionUtils.clamp(_value, _slider.minimum, _slider.maximum) : _value;
+			setValue(value);
+
+			if (value != previousValue && _setterFunc)
+				_setterFunc(value);
 		}
 
 		private function onSliderValueChanged(e:Event):void
