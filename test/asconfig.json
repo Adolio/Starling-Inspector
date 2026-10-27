@@ -15,7 +15,7 @@
 		"keep-as3-metadata": [
 			"Inspectable"
 		],
-		"swf-version": 51,
+		"swf-version": 44,
 		"default-background-color": "#000000",
 		"default-frame-rate": 60,
 		"default-size": {

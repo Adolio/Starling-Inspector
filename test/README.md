@@ -8,7 +8,7 @@ in `src/ch/adolio/display/ui/inspector/test`, where they are registered in `Test
 
 ## Running
 
-From the repository root, with `<air-sdk-path>` the path of an AIR SDK (51.1 or later, tested with 51.3):
+From the repository root, with `<air-sdk-path>` the path of an AIR SDK (33.1 or later, tested with 33.1 & 51.3):
 
 ```powershell
 npx --yes asconfigc --sdk <air-sdk-path> --project test/asconfig.json --debug=true

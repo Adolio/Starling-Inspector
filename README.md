@@ -75,10 +75,26 @@ or
 
 Don't forget to include dependencies (see below).
 
+## 🔨 How to build?
+
+The project is set up for Visual Studio Code with the ActionScript & MXML extension.
+
+The AIR SDK path set in the `.vscode/settings.json` files (root & `demo`) is the one of the author: change `as3mxml.sdk.framework` to your own AIR SDK path locally, without committing it.
+
+The projects can also be built from a terminal, from the repository root:
+
+```powershell
+npx --yes asconfigc --sdk <air-sdk-path> --project asconfig.json       # library (SWC)
+npx --yes asconfigc --sdk <air-sdk-path> --project demo/asconfig.json  # demo
+```
+
+## 🔗 Minimum Requirements
+
+- [Adobe AIR SDK](https://airsdk.harman.com) 33.1 or later (tested with 33.1 & 51.3)
+
 ## 🖇 Dependencies
 
 - [Feathers UI (Starling)](https://github.com/feathersui/feathersui-starling) 4.x
-- [Adobe AIR SDK](https://airsdk.harman.com)
 - AS3 Signal (see `as3-signal.swc` in library folder)
 
 ## 🧪 Tests
