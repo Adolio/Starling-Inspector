@@ -18,6 +18,8 @@ Go to the [demo](./demo/) folder, configure the project & run it.
 
 ## ⌨️ How to use?
 
+The panels are shown in a layer of your choice: set `InspectorConfiguration.ROOT_LAYER` before using any panel.
+
 ### 🎛️ Display List Inspector
 
 In order to start exploring a `Display Object Container`, check the following snippet:
@@ -25,23 +27,82 @@ In order to start exploring a `Display Object Container`, check the following sn
 ```actionscript
 private var _scene:Sprite; // Your scene root object
 private var _inspectorLayer:Sprite;
+private var _displayListInspectorPanel:DisplayListInspectorPanel;
 
-public function setupInspector()
+public function setupInspector():void
 {
-	// Setup the inspector layer
+	// Setup the inspector layer, above the scene
 	_inspectorLayer = new Sprite();
 	addChild(_inspectorLayer);
 
-	// Setup the inspector configuration
+	// Setup the inspector configuration, before any panel is used
 	InspectorConfiguration.ROOT_LAYER = _inspectorLayer;
 
-	// Create the Display List Inspector Panel
+	// Create the Display List Inspector Panel, showing the scene root in the tree
 	_displayListInspectorPanel = new DisplayListInspectorPanel(_scene, true);
 	_displayListInspectorPanel.height = Starling.current.nativeStage.stageHeight;
 	_inspectorLayer.addChild(_displayListInspectorPanel);
 }
 ```
+
+- The second parameter (`includeRoot`) tells whether the root itself is an item of the tree, or only its children
+- Objects added to `ignoreList` are left out of the tree, with their children, from the next refresh (`updateEntries()`
+  or the panel's refresh button)
+- Selecting an item, in the tree or with `selectObject()`, inspects its object with the shared object inspector (see
+  below), whether the panel is shown or not
+
 Feel free to checkout the demo for more usage examples.
+
+### 🔍 Object Inspector
+
+Any object can be inspected with the shared object inspector, shown in the root layer:
+
+```actionscript
+// Inspect an object (null to close the inspector)
+ObjectInspectorPanel.instance.object = myObject;
+```
+
+Its public variables & accessors become entries, sorted by name, followed by a button for each method without parameter
+(`ignoredMethods` lists the methods to leave out, `dispose` by default):
+
+| Member | Entry |
+|--------|-------|
+| `Boolean` | Check box |
+| `Number` | Slider with guessed limits (see below), from 0 to 1 when the name contains `alpha` |
+| `Number` named `rotation` or `angle` | Slider in degrees, from -180 to 180 (radians in the object) |
+| `int` & `uint` | Slider of whole steps, with guessed limits |
+| `uint` whose name contains `color` | Color (RGB) with a color selector |
+| `String` | Text input, or a list of choices when the name contains `blendMode` or `textureSmoothing` |
+| `Texture` | Texture preview |
+| Any other object | Button inspecting the referenced object, the back button returning to the previous one |
+
+Read-only members are shown disabled, write-only members are left out.
+
+The slider limits are guessed from the value at the inspection: a positive `Number` goes from a tenth to ten times its
+value, a negative one ten times its value on each side of zero, & a zero or not finite one from -100 to 100, in 100
+steps. The limits are not enforced on typed values. `Number` members (rotations apart) can set their limits with the
+`Inspectable` metadata:
+
+```actionscript
+[Inspectable(min=0, max=5, step=0.5)]
+public var speed:Number = 1;
+```
+
+The compiler drops this metadata unless told to keep it: add `"keep-as3-metadata": ["Inspectable"]` to the
+`compilerOptions` of your application's `asconfig.json` (or `-keep-as3-metadata+=Inspectable` to the compiler
+arguments).
+
+### ♻️ Lifecycle & ownership
+
+- `close()` removes a panel from its parent, to be shown again later; `close(true)` disposes it as well. The texture
+  importation & texture picker panels are made for one use: closing them disposes them
+- A body set with `body` stays owned by its creator: a panel only disposes the default body it created, once replaced.
+  A tab panel owns its tab bodies: it disposes a body replaced with `replaceTabBody`, and all of them when disposed
+- Entries listen to their components only while on stage, so they can be created before being shown
+- The object inspector, the color selector & the slider configuration panel are shared by all the inspectors: created
+  at their first use & kept, until disposed (see `InspectorConfiguration.disposeSharedPanels()` below). A disposed
+  `ObjectInspectorPanel.instance` is replaced by a new panel at the next access
+- The panel returned by `IInspectable.getInspector()` is owned by the caller, which shows, closes & disposes it
 
 ### 🖌️ Customize inspector styles
 
