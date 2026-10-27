@@ -66,13 +66,6 @@ package ch.adolio.display.ui.inspector.panel
 			return inspectorSeparatorEntry;
 		}
 
-		/** Deprecated: misspelled name of <code>addSeparatorEntry</code>, kept for compatibility. */
-		[Deprecated(replacement="addSeparatorEntry")]
-		public function addSparatorEntry(title:String):SeparatorInspectorEntry
-		{
-			return addSeparatorEntry(title);
-		}
-
 		/**
 		 * Adds an entry, shown in the entries container. A body without entries container (set by subclasses, as
 		 * <code>DefaultInspectorBody</code> does) keeps the entry without showing it.

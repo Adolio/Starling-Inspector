@@ -141,11 +141,6 @@ package ch.adolio.display.ui.inspector.test
 			Assert.equalsInt(panel.body.entries.length, 2, "Entries count with separator");
 			Assert.isTrue(separator.label.text == "Section", "Separator title: " + separator.label.text);
 
-			// the previous name of the method still adds separators (called untyped, since it is deprecated)
-			var previousSeparator:SeparatorInspectorEntry = panel.body["addSparatorEntry"]("Previous");
-			Assert.isTrue(previousSeparator.label.text == "Previous", "Separator added with the previous name: " + previousSeparator.label.text);
-			Assert.equalsInt(panel.body.entries.length, 3, "Entries count with both separators");
-
 			// removal
 			panel.removeEntries(true);
 			Assert.equalsInt(panel.body.entries.length, 0, "Entries removed");
