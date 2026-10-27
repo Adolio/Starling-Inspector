@@ -33,6 +33,7 @@ package ch.adolio.display.ui.inspector
 		public static var STYLE_NAME_SLIDER:String = "";
 		public static var STYLE_NAME_BUTTON:String = "";
 		public static var STYLE_NAME_PICKER_LIST:String = "";
+		public static var STYLE_NAME_TREE:String = ""; // display list tree, styling its items through `customItemRendererStyleName`
 		public static var STYLE_NAME_CHECK:String = "";
 		public static var STYLE_NAME_TOGGLE_SWITCH:String = "";
 		public static var STYLE_NAME_TAB_TOGGLE_BUTTON:String = "";

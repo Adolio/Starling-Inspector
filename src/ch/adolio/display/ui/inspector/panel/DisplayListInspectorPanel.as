@@ -10,6 +10,7 @@
 
 package ch.adolio.display.ui.inspector.panel
 {
+	import ch.adolio.display.ui.inspector.InspectorConfiguration;
 	import ch.adolio.utils.InspectionUtils;
 	import feathers.controls.Tree;
 	import feathers.controls.renderers.DefaultTreeItemRenderer;
@@ -53,6 +54,7 @@ package ch.adolio.display.ui.inspector.panel
 
 			// display list tree
 			_tree = new Tree();
+			_tree.styleName = InspectorConfiguration.STYLE_NAME_TREE;
 			addEntry(_tree);
 
 			// the selection drives the object inspector, the panel being shown or not

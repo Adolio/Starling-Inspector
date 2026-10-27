@@ -37,11 +37,31 @@ package ch.adolio.display.ui.inspector.test
 				testTreeWithoutRoot();
 				testSelectionBeforeStage();
 				testHeightFromContent();
+				testTreeStyle();
 			}
 			finally
 			{
 				ObjectInspectorPanel.instance.close();
 				_scene.removeFromParent(true);
+			}
+		}
+
+		private function testTreeStyle():void
+		{
+			var styleName:String = InspectorConfiguration.STYLE_NAME_TREE;
+			Assert.isTrue(styleName == "", "Tree of the default style by default: " + styleName);
+
+			// the tree gets the configured style name, for the theme to style it & its items
+			InspectorConfiguration.STYLE_NAME_TREE = "custom-tree";
+			var panel:TestDisplayListPanel = new TestDisplayListPanel(_scene, true);
+			try
+			{
+				Assert.isTrue(panel.tree.styleNameList.contains("custom-tree"), "Tree style name: " + panel.tree.styleNameList.value);
+			}
+			finally
+			{
+				panel.dispose();
+				InspectorConfiguration.STYLE_NAME_TREE = styleName;
 			}
 		}
 
