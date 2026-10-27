@@ -101,7 +101,6 @@ package ch.adolio
 
 			// create display list inspector
 			_displayListInspectorPanel = new DisplayListInspectorPanel(_scene, true);
-			_displayListInspectorPanel.ignoreList.push(_displayListInspectorPanel, ObjectInspectorPanel.instance);
 			_displayListInspectorPanel.height = Starling.current.nativeStage.stageHeight;
 			_inspectorLayer.addChild(_displayListInspectorPanel);
 

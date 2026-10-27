@@ -22,7 +22,7 @@ package ch.adolio
 			//new MetalWorksDesktopTheme();
 			new MinimalDesktopTheme();
 
-			// Add sound test scene
+			// Add the display list inspection scene
 			addChild(new DisplayListInspectorTest());
 		}
 	}
