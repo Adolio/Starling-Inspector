@@ -103,7 +103,7 @@ package ch.adolio.display.ui.inspector.panel
 			_closeButton.styleName = InspectorConfiguration.STYLE_NAME_PANEL_CLOSE_BUTTON;
 			_closeButton.height = _headerBackground.height;
 			_closeButton.label = "X";
-			_closeButton.maxWidth = 24;
+			_closeButton.maxWidth = InspectorConfiguration.PANEL_CLOSE_BUTTON_MAX_WIDTH;
 			_closeButton.visible = isClosable;
 			_closeButton.validate();
 			_header.addChild(_closeButton);
@@ -564,8 +564,8 @@ package ch.adolio.display.ui.inspector.panel
 		override public function set width(value:Number):void
 		{
 			// check minimal allowed width
-			if (value < 64)
-				value = 64;
+			if (value < InspectorConfiguration.PANEL_MIN_WIDTH)
+				value = InspectorConfiguration.PANEL_MIN_WIDTH;
 
 			// update components
 			_preferredWidth = value;
@@ -603,8 +603,8 @@ package ch.adolio.display.ui.inspector.panel
 		override public function set height(value:Number):void
 		{
 			// check minimal allowed height
-			if (value < 64)
-				value = 64;
+			if (value < InspectorConfiguration.PANEL_MIN_HEIGHT)
+				value = InspectorConfiguration.PANEL_MIN_HEIGHT;
 
 			// update components
 			_preferredHeight = value;

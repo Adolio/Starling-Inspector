@@ -26,7 +26,7 @@ package ch.adolio.display.ui.inspector.panel
 			// create tab bar & tab bar background for first size call
 			_tabBar = new TabBar();
 			_tabBar.customTabStyleName = InspectorConfiguration.STYLE_NAME_TAB_TOGGLE_BUTTON;
-			_tabBarBackground = new Quad(1, 1, 0xaaaaaa);
+			_tabBarBackground = new Quad(1, 1, InspectorConfiguration.COLOR_TAB_BAR_BACKGROUND_COLOR);
 
 			super();
 

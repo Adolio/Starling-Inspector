@@ -29,10 +29,10 @@ package ch.adolio.display.ui.inspector.panel.asset
 	public class AssetManagerTextureListItem extends Sprite
 	{
 		// style
-		private static const ITEM_BACKGROUND_SIZE:Number = 144;
-		private static const IMAGE_SIZE_LIMIT:Number = 96;
+		private const ITEM_BACKGROUND_SIZE:Number = InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE;
+		private const IMAGE_SIZE_LIMIT:Number = InspectorConfiguration.TEXTURE_LIST_ITEM_PREVIEW_SIZE;
 		private const BACKGROUND_COLOR_SELECTED:uint = InspectorConfiguration.COLOR_BACKGROUND_HIGHLIGHT;
-		private static const BACKGROUND_COLOR_DEFAULT:uint = 0xdddddd;
+		private const BACKGROUND_COLOR_DEFAULT:uint = InspectorConfiguration.COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR;
 		private const ITEM_PADDING:Number = InspectorConfiguration.COMPONENTS_PADDING;
 
 		// core elements

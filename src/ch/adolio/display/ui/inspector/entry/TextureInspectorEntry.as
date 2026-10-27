@@ -29,6 +29,7 @@ package ch.adolio.display.ui.inspector.entry
 		private var _setterFunc:Function; // set starling.textures.Texture
 
 		private var _texturePreview:Image;
+		private var _previewSize:Number = InspectorConfiguration.TEXTURE_ENTRY_PREVIEW_SIZE;
 		private var _texture:Texture;
 		private var _textureAlias:String;
 		public var forcePotTexture:Boolean = false;
@@ -158,8 +159,8 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			// without texture, the preview is a plain square
 			_texturePreview = new Image(_texture);
-			_texturePreview.width = 24;
-			_texturePreview.height = 24;
+			_texturePreview.width = _previewSize;
+			_texturePreview.height = _previewSize;
 			addChild(_texturePreview);
 		}
 
@@ -199,7 +200,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		override public function get height():Number
 		{
-			return 24;
+			return _previewSize;
 		}
 
 		override public function set height(value:Number):void

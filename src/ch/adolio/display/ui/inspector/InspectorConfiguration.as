@@ -48,6 +48,8 @@ package ch.adolio.display.ui.inspector
 		public static var COLOR_PANEL_BODY_BACKGROUND_COLOR:uint = 0xffffff;
 		public static var COLOR_PANEL_BODY_BACKGROUND_ALPHA:Number = 0.9;
 		public static var COLOR_BACKGROUND_HIGHLIGHT:uint = 0xBAD1DF;
+		public static var COLOR_TAB_BAR_BACKGROUND_COLOR:uint = 0xaaaaaa;
+		public static var COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR:uint = 0xdddddd;
 
 		// inspection overlay
 		public static var INSPECTED_OBJECT_BOUNDS_BODY_COLOR:uint = 0x0000ff;
@@ -62,21 +64,29 @@ package ch.adolio.display.ui.inspector
 		public static var PANEL_FOOTER_SIZE_GRABBER_COLOR:uint = 0x666666;
 		public static var PANEL_DEFAULT_WIDTH:Number = 300; // pixels
 		public static var PANEL_DEFAULT_HEIGHT:Number = NaN; // pixels, use `NaN` for auto-size
+		public static var PANEL_MIN_WIDTH:Number = 64; // pixels
+		public static var PANEL_MIN_HEIGHT:Number = 64; // pixels
+		public static var PANEL_CLOSE_BUTTON_MAX_WIDTH:Number = 24; // pixels
 
 		// inspection entries
 		public static var ENTRY_TITLE_WIDTH_RATIO:Number = 0.35; // width ratio of the entire entry, the rest is for the value part
 		public static var ENTRY_TITLE_MAX_WIDTH:Number = 200; // pixels
 		public static var ENTRY_PREFERRED_HEIGHT:Number = NaN; // pixels
+		public static var ENTRY_PADDING_LEFT:Number = 8; // pixels
+		public static var ENTRY_PADDING_RIGHT:Number = 8; // pixels
 		public static var COMPONENTS_PADDING:Number = 8; // pixels
 		public static var SLIDER_ENTRY_SLIDER_INPUT_WIDTH_RATIO:Number = 0.6; // width ratio of the available value part
 		public static var SLIDER_ENTRY_TEXT_INPUT_MIN_WIDTH:Number = 64; // pixels, use `NaN` for no constraints
 		public static var SLIDER_ENTRY_TEXT_INPUT_MAX_WIDTH:Number = 96; // pixels, use `NaN` for no constraints
+		public static var TEXTURE_ENTRY_PREVIEW_SIZE:Number = 24; // pixels, height of the texture entries as well
 
 		// assets
 		public static var TEXTURE_IMPORT_SCALE_MIN:Number = 1;
 		public static var TEXTURE_IMPORT_SCALE_MAX:Number = 4;
 		public static var TEXTURE_IMPORT_SCALE_STEP:Number = 1;
 		public static var TEXTURE_IMPORT_SCALE_DEFAULT:Number = 1;
+		public static var TEXTURE_LIST_ITEM_SIZE:Number = 144; // pixels, items of the asset manager textures picker
+		public static var TEXTURE_LIST_ITEM_PREVIEW_SIZE:Number = 96; // pixels, largest side of the texture preview in an item
 
 		/**
 		 * Disposes the panels shared by all the inspectors (the object inspector, the color selector & the slider

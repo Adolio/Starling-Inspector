@@ -23,8 +23,8 @@ package ch.adolio.display.ui.inspector.entry
 		protected var _preferredWidth:Number = 300;
 		protected var _preferredHeight:Number = InspectorConfiguration.ENTRY_PREFERRED_HEIGHT;
 
-		protected var _paddingLeft:Number = 8;
-		protected var _paddingRight:Number = 8;
+		protected var _paddingLeft:Number = InspectorConfiguration.ENTRY_PADDING_LEFT;
+		protected var _paddingRight:Number = InspectorConfiguration.ENTRY_PADDING_RIGHT;
 
 		public function InspectorEntry()
 		{
