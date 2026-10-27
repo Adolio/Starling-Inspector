@@ -26,6 +26,13 @@ package ch.adolio.display.ui.inspector.panel
 	import starling.events.TouchEvent;
 	import starling.events.TouchPhase;
 
+	/**
+	 * Base of the inspector panels: a header with the title & the close & refresh buttons, a body showing the entries, &
+	 * a footer with a size grabber. The header & the footer drag the panel, which keeps itself within the screen by
+	 * default.
+	 *
+	 * <p>Subclasses create their entries in <code>createEntries</code>.</p>
+	 */
 	public class InspectorPanel extends Sprite
 	{
 		// panel
@@ -69,6 +76,14 @@ package ch.adolio.display.ui.inspector.panel
 		// state
 		protected var _isDisposed:Boolean;
 
+		/**
+		 * Creates a panel of the default size (see <code>InspectorConfiguration</code>), whose height follows its entries
+		 * when no default height is configured, until a height is set.
+		 *
+		 * @param isClosable Whether the header shows a close button
+		 * @param isResizeable Whether the footer shows a size grabber
+		 * @param isRefreshable Whether the header shows a button refreshing the entries
+		 */
 		public function InspectorPanel(isClosable:Boolean = true, isResizeable:Boolean = true, isRefreshable:Boolean = true)
 		{
 			_isResizeable = isResizeable;
@@ -198,6 +213,7 @@ package ch.adolio.display.ui.inspector.panel
 			_sizeGrabber = null;
 		}
 
+		/** Whether the panel was disposed. */
 		public function get isDisposed():Boolean
 		{
 			return _isDisposed;
@@ -210,6 +226,7 @@ package ch.adolio.display.ui.inspector.panel
 			_footer.addChild(_sizeGrabber);
 		}
 
+		/** The title shown in the header. */
 		public function get title():String
 		{
 			return _titleLabel.text;
@@ -278,6 +295,7 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/** Moves the panel above the other children of its parent. */
 		public function bringInFront():void
 		{
 			// check that panel is in front
@@ -428,11 +446,13 @@ package ch.adolio.display.ui.inspector.panel
 			return addSeparatorEntry(title);
 		}
 
+		/** Adds an entry to the body (see <code>InspectorBody.addEntry</code>). */
 		public function addEntry(entry:DisplayObject):void
 		{
 			_body.addEntry(entry);
 		}
 
+		/** Removes the entries of the body, disposing them as well when asked. */
 		public function removeEntries(dispose:Boolean = false):void
 		{
 			_body.removeEntries(dispose);
@@ -453,6 +473,7 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/** The body showing the entries, <code>null</code> when none is set. */
 		public function get body():InspectorBody
 		{
 			return _body;
@@ -484,11 +505,13 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/** Returns the width given to the body: the width of the panel. */
 		public function computeBodyWidth():Number
 		{
 			return width;
 		}
 
+		/** Returns the height given to the body: the height of the panel without the header & the footer. */
 		public function computeBodyHeight():Number
 		{
 			return height - (_header.height + _footer.height);
@@ -498,6 +521,7 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Drag management
 		//---------------------------------------------------------------------
 
+		/** Whether the header & the footer drag the panel (true by default). */
 		public function get isDraggable():Boolean
 		{
 			return _isDraggable;

@@ -18,6 +18,12 @@ package ch.adolio.display.ui.inspector.panel
 	import starling.display.Sprite;
 	import starling.events.Event;
 
+	/**
+	 * Body of a panel, holding its entries over a background.
+	 *
+	 * <p>Entries are shown in the entries container set by subclasses (see <code>DefaultInspectorBody</code>). A body
+	 * without one keeps the entries without showing them, & shows its content its own way.</p>
+	 */
 	public class InspectorBody extends Sprite
 	{
 		protected var _inspector:InspectorPanel;
@@ -29,6 +35,7 @@ package ch.adolio.display.ui.inspector.panel
 		protected var _entriesContainer:Sprite;
 		protected var _entries:Vector.<DisplayObject> = new Vector.<DisplayObject>();
 
+		/** Creates a body for a panel, given to its entries (<code>null</code> for a body without panel). */
 		public function InspectorBody(inspector:InspectorPanel)
 		{
 			_inspector = inspector;
@@ -41,6 +48,7 @@ package ch.adolio.display.ui.inspector.panel
 			addEventListener(Event.ADDED_TO_STAGE, onAddedToStage);
 		}
 
+		/** The panel of the body, given to its entries. */
 		public function get inspector():InspectorPanel
 		{
 			return _inspector;
@@ -99,6 +107,7 @@ package ch.adolio.display.ui.inspector.panel
 			_entries.length = 0;
 		}
 
+		/** The entries of the body, in their order of display. */
 		public function get entries():Vector.<DisplayObject>
 		{
 			return _entries;
@@ -173,6 +182,7 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Size management
 		//---------------------------------------------------------------------
 
+		/** Sets the height of the body to the height of its entries container, when it has one. */
 		public function setupHeightFromContent():void
 		{
 			// update height

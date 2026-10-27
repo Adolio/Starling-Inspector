@@ -16,6 +16,7 @@ package ch.adolio.display.ui.inspector.entry
 	import feathers.data.ListCollection;
 	import starling.events.Event;
 
+	/** Entry choosing a value among items, in a picker list. */
 	public class PickerListInspectorEntry extends InspectorEntry
 	{
 		private var _label:Label;
@@ -106,6 +107,7 @@ package ch.adolio.display.ui.inspector.entry
 			return -1;
 		}
 
+		/** Whether the user can choose an item, never for a read-only entry. */
 		public function get isEnabled():Boolean
 		{
 			return _pickerList.isEnabled;
@@ -155,11 +157,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _label;
 		}
 
+		/** The picker list of the entry. */
 		public function get pickerList():PickerList
 		{
 			return _pickerList;

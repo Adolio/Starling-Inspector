@@ -15,6 +15,12 @@ package ch.adolio.display.ui.inspector.entry
 	import starling.display.Sprite;
 	import starling.events.Event;
 
+	/**
+	 * Base of the entries of an inspector panel, each showing & editing a value with a title.
+	 *
+	 * <p>An entry reads its value through a getter function, and writes it through a setter function (none for a
+	 * read-only entry). It listens to its components only while on stage.</p>
+	 */
 	public class InspectorEntry extends Sprite
 	{
 		protected var _inspector:InspectorPanel;
@@ -26,11 +32,13 @@ package ch.adolio.display.ui.inspector.entry
 		protected var _paddingLeft:Number = InspectorConfiguration.ENTRY_PADDING_LEFT;
 		protected var _paddingRight:Number = InspectorConfiguration.ENTRY_PADDING_RIGHT;
 
+		/** Creates an entry, sized by the body it is added to. */
 		public function InspectorEntry()
 		{
 			addEventListener(Event.ADDED_TO_STAGE, onAddedToStage);
 		}
 
+		/** The panel showing the entry, set by the body it is added to. */
 		public function get inspector():InspectorPanel
 		{
 			return _inspector;
@@ -41,6 +49,7 @@ package ch.adolio.display.ui.inspector.entry
 			_inspector = value;
 		}
 
+		/** The title of the entry, also used to sort the entries. */
 		public function get title():String
 		{
 			return _title;
@@ -71,6 +80,7 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Refreshment
 		//---------------------------------------------------------------------
 
+		/** Shows the value read from the getter function again, without calling the setter function. */
 		public function refresh():void
 		{
 			/* to override */

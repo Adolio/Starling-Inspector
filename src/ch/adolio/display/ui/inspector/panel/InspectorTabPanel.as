@@ -16,11 +16,15 @@ package ch.adolio.display.ui.inspector.panel
 	import starling.display.Quad;
 	import starling.events.Event;
 
+	/**
+	 * Panel showing one body among several, chosen with a tab bar. The panel owns its tab bodies.
+	 */
 	public class InspectorTabPanel extends InspectorPanel
 	{
 		protected var _tabBarBackground:Quad;
 		protected var _tabBar:TabBar;
 
+		/** Creates a tab panel without tab: see <code>addTab</code>. */
 		public function InspectorTabPanel()
 		{
 			// create tab bar & tab bar background for first size call

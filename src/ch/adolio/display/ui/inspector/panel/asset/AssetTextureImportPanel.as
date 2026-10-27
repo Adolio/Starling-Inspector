@@ -53,8 +53,18 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		private var _importErrorEntry:LabelInspectorEntry;
 
+		/**
+		 * Dispatched with the imported texture & its alias, before the panel closes:
+		 * <code>function(texture:Texture, alias:String):void</code>.
+		 */
 		public var textureImported:Signal = new Signal(Texture, String); // texture, alias
 
+		/**
+		 * Creates a panel importing a texture into an asset manager.
+		 *
+		 * @param assetsManager The asset manager receiving the texture
+		 * @param powerOfTwoOnly Whether only power of two textures can be imported
+		 */
 		public function AssetTextureImportPanel(assetsManager:AssetManager, powerOfTwoOnly:Boolean = false)
 		{
 			_assetsManager = assetsManager;
@@ -301,6 +311,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 			_importErrorEntry.refresh();
 		}
 
+		/** Returns whether a size is a power of two. */
 		public static function isPowerOfTwo(x:uint):Boolean
 		{
 			return (x & (x - 1)) == 0;

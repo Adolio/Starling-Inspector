@@ -20,6 +20,12 @@ package ch.adolio.display.ui.inspector.entry
 	import feathers.events.FeathersEventType;
 	import starling.events.Event;
 
+	/**
+	 * Entry editing a <code>Number</code> with a slider & a text input.
+	 *
+	 * <p>By default, slider changes are applied immediately, typed values once committed (enter key or focus loss),
+	 * and typed values are clamped to the slider limits.</p>
+	 */
 	public class SliderInspectorEntry extends InspectorEntry
 	{
 		private var _value:Number;
@@ -64,6 +70,21 @@ package ch.adolio.display.ui.inspector.entry
 			}
 		}
 
+		/**
+		 * Creates a slider entry.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the value: <code>function():Number</code>
+		 * @param setterFunc Applies a value changed by the user: <code>function(value:Number):void</code>, <code>null</code>
+		 *        for a read-only entry
+		 * @param min The minimum of the slider
+		 * @param max The maximum of the slider
+		 * @param step The step of the slider
+		 * @param showConfigButton Whether to show a button opening the shared configuration panel, to change the limits
+		 *        & the step
+		 * @param numberPrecision The number of decimals shown, -1 to set it from the range (see
+		 *        <code>setupPrecisionFromRange</code>)
+		 */
 		public function SliderInspectorEntry(title:String,
 		                                     getterFunc:Function,
 		                                     setterFunc:Function = null,
@@ -147,6 +168,12 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
+		/**
+		 * Shows a value, without clamping it.
+		 *
+		 * @param value The value to show
+		 * @param disableCallback Whether to leave the setter function uncalled
+		 */
 		public function setValue(value:Number, disableCallback:Boolean = true):void
 		{
 			_value = value;
@@ -161,11 +188,13 @@ package ch.adolio.display.ui.inspector.entry
 			_disableTextInputChangeEventReaction = false;
 		}
 
+		/** Returns the value shown by the entry. */
 		public function getValue():Number
 		{
 			return _value;
 		}
 
+		/** Whether typed values & new limits clamp the value to the slider limits (true by default). */
 		public function get isValueClampingEnabled():Boolean
 		{
 			return _isValueClampingEnabled;
@@ -196,6 +225,7 @@ package ch.adolio.display.ui.inspector.entry
 				_numberPrecision = 0;
 		}
 
+		/** The number of decimals shown in the text input. */
 		public function get numberPrecision():uint
 		{
 			return _numberPrecision;
@@ -267,6 +297,7 @@ package ch.adolio.display.ui.inspector.entry
 				_setterFunc(_value);
 		}
 
+		/** Whether the user can change the value, never for a read-only entry. */
 		public function get isEnabled():Boolean
 		{
 			return _slider.isEnabled;
@@ -465,21 +496,25 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _label;
 		}
 
+		/** The slider of the entry. */
 		public function get slider():Slider
 		{
 			return _slider;
 		}
 
+		/** The text input showing & editing the value. */
 		public function get valueTextInput():TextInput
 		{
 			return _valueTextInput;
 		}
 
+		/** Whether a slider change is applied immediately (true by default). */
 		public function get doUpdateValueOnSliderValueChanged():Boolean
 		{
 			return _doUpdateValueOnSliderValueChanged;
@@ -490,6 +525,7 @@ package ch.adolio.display.ui.inspector.entry
 			_doUpdateValueOnSliderValueChanged = value;
 		}
 
+		/** Whether a slider change is applied once the user releases the slider (false by default). */
 		public function get doUpdateValueOnSliderInteractionEnded():Boolean
 		{
 			return _doUpdateValueOnSliderInteractionEnded;
@@ -500,6 +536,7 @@ package ch.adolio.display.ui.inspector.entry
 			_doUpdateValueOnSliderInteractionEnded = value;
 		}
 
+		/** Whether a typed value is applied while typing (false by default). */
 		public function get doUpdateValueOnTextInputValueChanged():Boolean
 		{
 			return _doUpdateValueOnTextInputValueChanged;
@@ -510,6 +547,7 @@ package ch.adolio.display.ui.inspector.entry
 			_doUpdateValueOnTextInputValueChanged = value;
 		}
 
+		/** Whether a typed value is applied when the text input loses the focus (true by default). */
 		public function get doUpdateValueOnTextInputFocusOut():Boolean
 		{
 			return _doUpdateValueOnTextInputFocusOut;
@@ -520,6 +558,7 @@ package ch.adolio.display.ui.inspector.entry
 			_doUpdateValueOnTextInputFocusOut = value;
 		}
 
+		/** Whether a typed value is applied when the enter key is pressed (true by default). */
 		public function get doUpdateValueOnTextInputEnterKeyPressed():Boolean
 		{
 			return _doUpdateValueOnTextInputEnterKeyPressed;

@@ -15,6 +15,7 @@ package ch.adolio.display.ui.inspector.entry
 	import feathers.controls.Label;
 	import starling.events.Event;
 
+	/** Check box entry, for a <code>Boolean</code> value. */
 	public class CheckInspectorEntry extends InspectorEntry
 	{
 		private var _label:Label;
@@ -24,6 +25,14 @@ package ch.adolio.display.ui.inspector.entry
 
 		private var _disableCallback:Boolean = false;
 
+		/**
+		 * Creates a check box entry.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the value: <code>function():Boolean</code>
+		 * @param setterFunc Applies a value changed by the user: <code>function(value:Boolean):void</code>,
+		 *        <code>null</code> for a read-only entry
+		 */
 		public function CheckInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
 			_title = title;
@@ -55,6 +64,12 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
+		/**
+		 * Selects or deselects the check box.
+		 *
+		 * @param value Whether the check box is selected
+		 * @param disableCallback Whether to leave the setter function uncalled
+		 */
 		public function setIsSelected(value:Boolean, disableCallback:Boolean = true):void
 		{
 			_disableCallback = disableCallback;
@@ -89,6 +104,7 @@ package ch.adolio.display.ui.inspector.entry
 			setIsSelected(_getterFunc(), true);
 		}
 
+		/** Whether the user can change the value, never for a read-only entry. */
 		public function get isEnabled():Boolean
 		{
 			return _check.isEnabled;
@@ -103,11 +119,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _label;
 		}
 
+		/** The check box of the entry. */
 		public function get check():Check
 		{
 			return _check;

@@ -14,10 +14,12 @@ package ch.adolio.display.ui.inspector.entry
 	import feathers.controls.Label;
 	import starling.events.Event;
 
+	/** Separator entry, showing a section title. */
 	public class SeparatorInspectorEntry extends InspectorEntry
 	{
 		private var _label:Label;
 
+		/** Creates a separator showing a title. */
 		public function SeparatorInspectorEntry(title:String)
 		{
 			// title
@@ -51,6 +53,7 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get label():Label
 		{
 			return _label;

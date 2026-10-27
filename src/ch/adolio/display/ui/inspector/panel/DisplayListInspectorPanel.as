@@ -36,6 +36,12 @@ package ch.adolio.display.ui.inspector.panel
 		/** Used to ignore certain objects from the tree. */
 		public var ignoreList:Vector.<DisplayObject> = new Vector.<DisplayObject>();
 
+		/**
+		 * Creates a panel showing the display list of a container as a tree.
+		 *
+		 * @param root The container whose display list is shown
+		 * @param includeRoot Whether the root itself is an item of the tree, or only its children
+		 */
 		public function DisplayListInspectorPanel(root:DisplayObjectContainer, includeRoot:Boolean)
 		{
 			super();
@@ -137,6 +143,10 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/**
+		 * Selects the item of a display object & opens its parents, which inspects the object with the shared object
+		 * inspector. Nothing happens for an object without item.
+		 */
 		public function selectObject(object:DisplayObject):void
 		{
 			var item:Object = findItemOfObject(object);
@@ -149,6 +159,7 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/** Opens the branches of all the parents of a tree item. */
 		public function openItemParentsRecursively(item:Object):void
 		{
 			if (item.parent != null)
@@ -158,6 +169,11 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
+		/**
+		 * Returns the tree item of a display object, <code>null</code> when it has none. An item holds the
+		 * <code>displayObject</code>, its <code>text</code>, its <code>parent</code> item & its <code>children</code>
+		 * items.
+		 */
 		public function findItemOfObject(object:DisplayObject):Object
 		{
 			// data provider not ready yet
@@ -176,6 +192,7 @@ package ch.adolio.display.ui.inspector.panel
 			return null;
 		}
 
+		/** Returns the item of a display object among an item & its descendants, <code>null</code> when none has it. */
 		public function findChildItemOfObject(item:Object, needle:DisplayObject):Object
 		{
 			// found!

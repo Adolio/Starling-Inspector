@@ -81,6 +81,7 @@ package ch.adolio.display.ui.inspector.panel
 		private static const UNWRITABLE_STAGE_MEMBERS:Array = ["x", "y", "width", "height", "scale", "scaleX", "scaleY", "rotation", "skewX", "skewY", "filter"];
 
 		// methods
+		/** Names of the methods without parameter left without button. */
 		public var ignoredMethods:Array = ["dispose"];
 
 		// singleton
@@ -102,6 +103,10 @@ package ch.adolio.display.ui.inspector.panel
 				_instance.removeFromParent(true);
 		}
 
+		/**
+		 * Creates an object inspector, navigating on its own to the referenced objects. The shared one,
+		 * <code>instance</code>, is the one the display list inspector uses.
+		 */
 		public function ObjectInspectorPanel()
 		{
 			super();
@@ -115,6 +120,10 @@ package ch.adolio.display.ui.inspector.panel
 			_footer.addChild(_backButton);
 		}
 
+		/**
+		 * The inspected object, <code>null</code> when none. Setting it inspects an object from the start of the
+		 * navigation, & hides the panel for <code>null</code>.
+		 */
 		public function get object():Object
 		{
 			return _object;
@@ -683,6 +692,7 @@ package ch.adolio.display.ui.inspector.panel
 				_boundsIndicator.removeFromParent();
 		}
 
+		/** Keeps the bounds overlay on the inspected display object, while the panel is on stage. */
 		public function advanceTime(time:Number):void
 		{
 			updateInspectionOverlay();

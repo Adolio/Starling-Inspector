@@ -12,6 +12,7 @@ package ch.adolio.display.ui.inspector.entry
 {
 	import starling.display.BlendMode;
 
+	/** Entry choosing a Starling blend mode. */
 	public class BlendModeInspectorEntry extends PickerListInspectorEntry
 	{
 		private static const BLEND_MODE_ITEMS:Array = [
@@ -26,6 +27,14 @@ package ch.adolio.display.ui.inspector.entry
 			{ label:"Screen", value:BlendMode.SCREEN }
 		];
 
+		/**
+		 * Creates a blend mode entry.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the blend mode: <code>function():String</code>
+		 * @param setterFunc Applies a blend mode chosen by the user: <code>function(value:String):void</code>,
+		 *        <code>null</code> for a read-only entry
+		 */
 		public function BlendModeInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
 			// no setter for a read-only entry

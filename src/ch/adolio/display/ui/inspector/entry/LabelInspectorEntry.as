@@ -21,6 +21,12 @@ package ch.adolio.display.ui.inspector.entry
 		private var _valueLabel:Label;
 		private var _getterFunc:Function;
 
+		/**
+		 * Creates a label entry.
+		 *
+		 * @param title The title of the entry, <code>null</code> or empty for a value spanning the whole entry
+		 * @param getterFunc Returns the text to show: <code>function():String</code>
+		 */
 		public function LabelInspectorEntry(title:String, getterFunc:Function)
 		{
 			_title = title;
@@ -73,11 +79,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title, <code>null</code> without title. */
 		public function get titleLabel():Label
 		{
 			return _titleLabel;
 		}
 
+		/** The label showing the value. */
 		public function get valueLabel():Label
 		{
 			return _valueLabel;

@@ -201,16 +201,19 @@ package ch.adolio.display.ui.inspector.panel.asset
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The texture shown by the item. */
 		public function get texture():Texture
 		{
 			return _texture;
 		}
 
+		/** The alias of the texture in the asset manager. */
 		public function get textureAlias():String
 		{
 			return _textureAlias;
 		}
 
+		/** Whether the item is selected, highlighting its background. */
 		public function get isSelected():Boolean
 		{
 			return _isSelected;

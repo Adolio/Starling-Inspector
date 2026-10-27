@@ -22,6 +22,9 @@ package ch.adolio.display.ui.inspector.entry
 	import starling.events.TouchEvent;
 	import starling.events.TouchPhase;
 
+	/**
+	 * Color entry: a preview opening the shared color selector, & a text input of the hexadecimal color.
+	 */
 	public class ColorInspectorEntry extends InspectorEntry
 	{
 		private var _label:Label;
@@ -44,6 +47,14 @@ package ch.adolio.display.ui.inspector.entry
 			}
 		}
 
+		/**
+		 * Creates a color entry.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the RGB color, without alpha: <code>function():uint</code>
+		 * @param setterFunc Applies a color changed by the user: <code>function(value:uint):void</code>, <code>null</code>
+		 *        for a read-only entry, which neither opens the color selector nor accepts typed colors
+		 */
 		public function ColorInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
 			_title = title;
@@ -93,6 +104,7 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
+		/** Returns the RGB color shown by the entry. */
 		public function getColor():uint
 		{
 			return _previewColor.color;

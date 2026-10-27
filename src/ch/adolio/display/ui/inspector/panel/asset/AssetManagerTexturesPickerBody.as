@@ -28,6 +28,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 	import starling.textures.SubTexture;
 	import starling.textures.Texture;
 
+	/** Body listing the textures of an asset manager, filtered by name, with the importation of new textures. */
 	public class AssetManagerTexturesPickerBody extends InspectorBody
 	{
 		// UI elements
@@ -57,8 +58,16 @@ package ch.adolio.display.ui.inspector.panel.asset
 		private static var _texturesNamesTmp:Vector.<String> = new Vector.<String>();
 
 		// events
+		/** Dispatched with the selected texture & its alias: <code>function(texture:Texture, alias:String):void</code>. */
 		public var textureSelected:Signal = new Signal(Texture, String); // texture, alias
 
+		/**
+		 * Creates a body listing the textures of an asset manager.
+		 *
+		 * @param panel The panel of the body
+		 * @param assetsManager The asset manager whose textures are listed
+		 * @param powerOfTwoTexturesOnly Whether to list only power of two textures
+		 */
 		public function AssetManagerTexturesPickerBody(panel:InspectorPanel, assetsManager:AssetManager, powerOfTwoTexturesOnly:Boolean)
 		{
 			super(panel);

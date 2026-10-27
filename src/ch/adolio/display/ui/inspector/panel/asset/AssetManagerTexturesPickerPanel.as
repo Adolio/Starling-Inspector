@@ -26,12 +26,22 @@ package ch.adolio.display.ui.inspector.panel.asset
 		private var _assetsManager:AssetManager;
 		private var _assetManagerTexturesPickerBody:AssetManagerTexturesPickerBody;
 
+		/**
+		 * Dispatched with the selected texture & its alias, before the panel closes:
+		 * <code>function(texture:Texture, alias:String):void</code>.
+		 */
 		public var textureSelected:Signal = new Signal(Texture, String); // texture, alias
 
 		private var _isTrackingSizeUpdate:Boolean = false;
 		private static var _lastPosition:Point = new Point(NaN, NaN);
 		private static var _lastSize:Point = new Point(NaN, NaN);
 
+		/**
+		 * Creates a panel picking a texture of an asset manager, at the place & size of the previous picker.
+		 *
+		 * @param assetsManager The asset manager whose textures are listed
+		 * @param powerOfTwoTexturesOnly Whether to list only power of two textures
+		 */
 		public function AssetManagerTexturesPickerPanel(assetsManager:AssetManager, powerOfTwoTexturesOnly:Boolean)
 		{
 			super(true, true);
@@ -68,6 +78,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 			_isTrackingSizeUpdate = true;
 		}
 
+		/** The asset manager whose textures are listed. */
 		public function get assetsManager():AssetManager
 		{
 			return _assetsManager;

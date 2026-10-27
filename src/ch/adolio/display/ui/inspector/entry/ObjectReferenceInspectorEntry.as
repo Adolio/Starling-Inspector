@@ -24,6 +24,14 @@ package ch.adolio.display.ui.inspector.entry
 		private var _getterFunc:Function;
 		private var _inspectRequestFunc:Function;
 
+		/**
+		 * Creates an entry naming a referenced object, with a button to inspect it.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the referenced object: <code>function():Object</code>
+		 * @param inspectRequestFunc Called without argument when the button is triggered: <code>function():void</code>.
+		 *        The button is disabled without it or without referenced object
+		 */
 		public function ObjectReferenceInspectorEntry(title:String, getterFunc:Function, inspectRequestFunc:Function = null)
 		{
 			_title = title;
@@ -91,11 +99,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _label;
 		}
 
+		/** The button naming the referenced object & requesting its inspection. */
 		public function get inspectButton():Button
 		{
 			return _inspectButton;

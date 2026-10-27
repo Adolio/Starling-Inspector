@@ -32,8 +32,20 @@ package ch.adolio.display.ui.inspector.entry
 		private var _previewSize:Number = InspectorConfiguration.TEXTURE_ENTRY_PREVIEW_SIZE;
 		private var _texture:Texture;
 		private var _textureAlias:String;
+		/** Whether the texture picker only lists power of two textures. */
 		public var forcePotTexture:Boolean = false;
 
+		/**
+		 * Creates a texture entry.
+		 *
+		 * @param title The title of the entry
+		 * @param assetManager The asset manager whose textures can be selected, <code>null</code> to disable the
+		 *        selection
+		 * @param getterFunc Returns the texture: <code>function():Texture</code>
+		 * @param setterFunc Applies a texture selected by the user: <code>function(value:Texture):void</code>,
+		 *        <code>null</code> to disable the selection
+		 * @param forcePotTexture Whether the texture picker only lists power of two textures
+		 */
 		public function TextureInspectorEntry(title:String, assetManager:AssetManager, getterFunc:Function, setterFunc:Function, forcePotTexture:Boolean = false)
 		{
 			_title = title;
@@ -92,6 +104,7 @@ package ch.adolio.display.ui.inspector.entry
 			refreshPreview();
 		}
 
+		/** Shows the current texture in the preview. */
 		public function refreshPreview():void
 		{
 			_texturePreview.texture = _texture;
@@ -128,11 +141,13 @@ package ch.adolio.display.ui.inspector.entry
 			_setterFunc(_texture);
 		}
 
+		/** The name of the current texture in the asset manager, <code>null</code> when it has none. */
 		public function get textureAlias():String
 		{
 			return _textureAlias;
 		}
 
+		/** Returns the name of a texture in the asset manager, <code>null</code> when it has none. */
 		public function getTextureAlias(texture:Texture):String
 		{
 			if (texture == null)
@@ -168,11 +183,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _titleLabel;
 		}
 
+		/** The button opening the texture picker of the asset manager. */
 		public function get loadFromAssetManagerButton():Button
 		{
 			return _loadFromAssetManagerButton;

@@ -15,6 +15,7 @@ package ch.adolio.display.ui.inspector.entry
 	import feathers.controls.TextInput;
 	import starling.events.Event;
 
+	/** Entry editing a <code>String</code> in a text input. */
 	public class TextInputInspectorEntry extends InspectorEntry
 	{
 		private var _label:Label;
@@ -24,6 +25,14 @@ package ch.adolio.display.ui.inspector.entry
 
 		private var _disableCallback:Boolean = false;
 
+		/**
+		 * Creates a text input entry.
+		 *
+		 * @param title The title of the entry
+		 * @param getterFunc Returns the text: <code>function():String</code>
+		 * @param setterFunc Applies the text at each change made by the user: <code>function(value:String):void</code>,
+		 *        <code>null</code> for a read-only entry
+		 */
 		public function TextInputInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
 			_title = title;
@@ -55,11 +64,13 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
+		/** Returns the text shown by the entry. */
 		public function getText():String
 		{
 			return _input.text;
 		}
 
+		/** Shows a text, without calling the setter function. */
 		public function setText(text:String):void
 		{
 			_disableCallback = true;
@@ -72,6 +83,7 @@ package ch.adolio.display.ui.inspector.entry
 			setText(_getterFunc());
 		}
 
+		/** Whether the user can change the text, never for a read-only entry. */
 		public function get isEnabled():Boolean
 		{
 			return _input.isEnabled;
@@ -86,11 +98,13 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The label showing the title. */
 		public function get titleLabel():Label
 		{
 			return _label;
 		}
 
+		/** The text input of the entry. */
 		public function get textInput():TextInput
 		{
 			return _input;

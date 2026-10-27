@@ -19,6 +19,7 @@ package ch.adolio.display.ui.inspector.panel
 	import starling.events.Event;
 	import starling.utils.Color;
 
+	/** Panel editing a RGB color with sliders, by red, green & blue channels or by hue, saturation & lightness. */
 	public class ColorSelectorPanel extends InspectorPanel
 	{
 		// color
@@ -37,8 +38,10 @@ package ch.adolio.display.ui.inspector.panel
 		private var _lightnessSlider:SliderInspectorEntry;
 
 		// events
+		/** Dispatched with the RGB color when the user changes it: <code>function(color:uint):void</code>. */
 		public var colorChanged:Signal = new Signal(uint); // color:uint
 
+		/** Creates a color selector, showing black. */
 		public function ColorSelectorPanel()
 		{
 			super(true, true, false);
@@ -171,11 +174,13 @@ package ch.adolio.display.ui.inspector.panel
 			_lightnessSlider.setValue(hsl[2]);
 		}
 
+		/** The RGB color shown by the selector. */
 		public function get color():uint
 		{
 			return _color;
 		}
 
+		/** The entry the selector edits the color of: the selector closes when the entry leaves the stage. */
 		public function get entry():DisplayObject
 		{
 			return _entry;
@@ -213,21 +218,25 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Color tools
 		//---------------------------------------------------------------------
 
+		/** Returns the RGB color of red, green & blue channels from 0 to 255. */
 		public static function combineRgb(r:uint, g:uint, b:uint):uint
 		{
 			return ( ( r << 16 ) | ( g << 8 ) | b );
 		}
 
+		/** Returns the red channel of a color, from 0 to 255. */
 		public static function extractRed(c:uint):uint
 		{
 			return (( c >> 16 ) & 0xFF);
 		}
 
+		/** Returns the green channel of a color, from 0 to 255. */
 		public static function extractGreen(c:uint):uint
 		{
 			return ( (c >> 8) & 0xFF );
 		}
 
+		/** Returns the blue channel of a color, from 0 to 255. */
 		public static function extractBlue(c:uint):uint
 		{
 			return ( c & 0xFF );

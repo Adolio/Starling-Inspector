@@ -25,6 +25,7 @@ package ch.adolio.display.ui.inspector.panel
 		protected var _scrollContainer:ScrollContainer;
 		protected var _vLayout:VerticalLayout;
 
+		/** Creates a body laying its entries out vertically, in a container scrolling when they are taller than it. */
 		public function DefaultInspectorBody(inspector:InspectorPanel)
 		{
 			super(inspector);
@@ -52,6 +53,7 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Size management
 		//---------------------------------------------------------------------
 
+		/** Lays the entries out again, after a change of their size. */
 		public function refreshLayout():void
 		{
 			_scrollContainer.readjustLayout();

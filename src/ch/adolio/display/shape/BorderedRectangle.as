@@ -36,6 +36,7 @@ package ch.adolio.display.shape
 		private var _borderAlpha:Number = 1.0;
 		private var _borderColor:uint;
 
+		/** Creates a rectangle of a body color, framed by a border inside its bounds. */
 		public function BorderedRectangle(width:Number, height:Number, bodyColor:uint = 0x000000, borderSize:Number = 1.0, borderColor:uint = 0x000000)
 		{
 			// setup core variables
@@ -89,6 +90,7 @@ package ch.adolio.display.shape
 			update();
 		}
 
+		/** The alpha of the body (1 by default). */
 		public function get bodyAlpha():Number
 		{
 			return _bodyAlpha;
@@ -101,6 +103,7 @@ package ch.adolio.display.shape
 			update();
 		}
 
+		/** The alpha of the border (1 by default). */
 		public function get borderAlpha():Number
 		{
 			return _borderAlpha;

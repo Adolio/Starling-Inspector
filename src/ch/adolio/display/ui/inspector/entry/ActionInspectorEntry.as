@@ -20,6 +20,12 @@ package ch.adolio.display.ui.inspector.entry
 		private var _button:Button;
 		private var _triggerFunc:Function;
 
+		/**
+		 * Creates a button entry.
+		 *
+		 * @param actionLabel The label of the button
+		 * @param triggerFunc Called without argument when the button is triggered, while the entry is on stage
+		 */
 		public function ActionInspectorEntry(actionLabel:String, triggerFunc:Function)
 		{
 			_triggerFunc = triggerFunc;
@@ -58,6 +64,7 @@ package ch.adolio.display.ui.inspector.entry
 			_triggerFunc();
 		}
 
+		/** Whether the button can be triggered. */
 		public function get isEnabled():Boolean
 		{
 			return _button.isEnabled;
@@ -72,6 +79,7 @@ package ch.adolio.display.ui.inspector.entry
 		//-- Accessors
 		//---------------------------------------------------------------------
 
+		/** The button of the entry. */
 		public function get actionButton():Button
 		{
 			return _button;

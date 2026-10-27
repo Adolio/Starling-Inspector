@@ -13,6 +13,7 @@ package ch.adolio.display.ui.inspector.panel
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
 	import org.osflash.signals.Signal;
 
+	/** Panel editing the minimum, the maximum & the step of a slider, shared by the slider entries. */
 	public class SliderConfigPanel extends InspectorPanel
 	{
 		// UI elements
@@ -21,8 +22,11 @@ package ch.adolio.display.ui.inspector.panel
 		private var _stepTextInput:TextInputInspectorEntry;
 
 		// events
+		/** Dispatched with the new minimum typed by the user: <code>function(min:Number):void</code>. */
 		public var minChanged:Signal = new Signal(Number);
+		/** Dispatched with the new maximum typed by the user: <code>function(max:Number):void</code>. */
 		public var maxChanged:Signal = new Signal(Number);
+		/** Dispatched with the new step typed by the user: <code>function(step:Number):void</code>. */
 		public var stepChanged:Signal = new Signal(Number);
 
 		// values
@@ -30,6 +34,7 @@ package ch.adolio.display.ui.inspector.panel
 		private var _max:Number = 0;
 		private var _step:Number = 0;
 
+		/** Creates a panel showing slider limits & step. */
 		public function SliderConfigPanel(min:Number, max:Number, step:Number)
 		{
 			_min = min;
