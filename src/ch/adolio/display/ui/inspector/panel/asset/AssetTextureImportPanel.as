@@ -69,7 +69,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		override protected function createEntries():void
 		{
-			addSparatorEntry("Options");
+			addSeparatorEntry("Options");
 
 			addEntry(new CheckInspectorEntry("Generate mipmaps?",
 				function():Boolean { return _textureMipmaps; },
@@ -81,7 +81,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 				_powerOfTwoOnly ? null : function(value:Boolean):void { _texturePot = value; }
 			));
 
-			addSparatorEntry("Source file");
+			addSeparatorEntry("Source file");
 
 			addEntry(new SliderInspectorEntry("Scale",
 				function():Number { return _textureScale; },

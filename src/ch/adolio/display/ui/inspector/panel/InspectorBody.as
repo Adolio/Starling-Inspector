@@ -50,11 +50,19 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Entries management
 		//---------------------------------------------------------------------
 
-		public function addSparatorEntry(title:String):SeparatorInspectorEntry
+		/** Adds a separator entry showing a title. */
+		public function addSeparatorEntry(title:String):SeparatorInspectorEntry
 		{
 			var inspectorSeparatorEntry:SeparatorInspectorEntry = new SeparatorInspectorEntry(title);
 			addEntry(inspectorSeparatorEntry);
 			return inspectorSeparatorEntry;
+		}
+
+		/** Deprecated: misspelled name of <code>addSeparatorEntry</code>, kept for compatibility. */
+		[Deprecated(replacement="addSeparatorEntry")]
+		public function addSparatorEntry(title:String):SeparatorInspectorEntry
+		{
+			return addSeparatorEntry(title);
 		}
 
 		/**

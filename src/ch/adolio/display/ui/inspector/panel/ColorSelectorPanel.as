@@ -51,7 +51,7 @@ package ch.adolio.display.ui.inspector.panel
 		{
 			createColorPreview();
 
-			addSparatorEntry("RGB");
+			addSeparatorEntry("RGB");
 
 			// channels as whole values, to reach every color
 			_redSlider = new SliderInspectorEntry("Red",
@@ -72,7 +72,7 @@ package ch.adolio.display.ui.inspector.panel
 				, 0, 255, 1, false, 0);
 			addEntry(_blueSlider);
 
-			addSparatorEntry("HSL");
+			addSeparatorEntry("HSL");
 
 			_hueSlider = new SliderInspectorEntry("Hue",
 				function():Number { return 0; },

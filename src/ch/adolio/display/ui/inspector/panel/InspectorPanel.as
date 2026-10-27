@@ -415,9 +415,17 @@ package ch.adolio.display.ui.inspector.panel
 		//-- Entries management
 		//---------------------------------------------------------------------
 
+		/** Adds a separator entry showing a title to the body. */
+		protected function addSeparatorEntry(title:String):SeparatorInspectorEntry
+		{
+			return _body.addSeparatorEntry(title);
+		}
+
+		/** Deprecated: misspelled name of <code>addSeparatorEntry</code>, kept for compatibility. */
+		[Deprecated(replacement="addSeparatorEntry")]
 		protected function addSparatorEntry(title:String):SeparatorInspectorEntry
 		{
-			return _body.addSparatorEntry(title);
+			return addSeparatorEntry(title);
 		}
 
 		public function addEntry(entry:DisplayObject):void
