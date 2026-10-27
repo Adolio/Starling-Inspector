@@ -22,8 +22,8 @@ The tests need a GPU: `TestMain` starts Starling in the hidden window, since Fea
 context to validate. Starling is never started, so nothing is rendered and the juggler does not advance. The Feathers
 `MinimalDesktopTheme` of the demo is applied, as the inspector relies on a theme to size its components.
 
-An uncaught error aborts the run with exit code 1. An asynchronous test which does not report its result within 10
-seconds fails.
+An uncaught error aborts the run with exit code 1. An asynchronous test which does not report its result within 60
+seconds fails (set in `TestMain`, generous for a loaded machine).
 
 ## Writing Tests
 

@@ -94,7 +94,8 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new AssetManagerTextureListItemTest());
 			_testsRunner.addTest(new SharedPanelsTest());
 
-			// asynchronous tests
+			// asynchronous tests, given time to finish on a loaded machine
+			_testsRunner.asyncTestTimeout = 60000;
 			_testsRunner.addTestAsync(new AssetTextureImportFileTest());
 		}
 

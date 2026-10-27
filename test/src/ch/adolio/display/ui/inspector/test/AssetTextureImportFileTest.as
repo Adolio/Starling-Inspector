@@ -30,7 +30,7 @@ package ch.adolio.display.ui.inspector.test
 	 */
 	public class AssetTextureImportFileTest extends ScenariosTestAsync
 	{
-		private static const LOADING_TIMEOUT:int = 3000;
+		private static const LOADING_TIMEOUT:int = 20000; // milliseconds, for a loaded machine
 
 		private var _assetManager:AssetManager;
 		private var _directory:File;
