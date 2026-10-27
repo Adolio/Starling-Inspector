@@ -274,8 +274,8 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function set isEnabled(value:Boolean):void
 		{
-			_slider.isEnabled = value && _setterFunc;
-			_valueTextInput.isEditable = value && _setterFunc;
+			_slider.isEnabled = value && _setterFunc != null;
+			_valueTextInput.isEditable = value && _setterFunc != null;
 		}
 
 		//---------------------------------------------------------------------

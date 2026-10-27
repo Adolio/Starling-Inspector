@@ -64,7 +64,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_pickerList.dataProvider = _itemsList;
 			_pickerList.selectedIndex = findItemIndex(getterFunc());
-			_pickerList.isEnabled = _setterFunc;
+			_pickerList.isEnabled = _setterFunc != null;
 			_pickerList.validate();
 			addChild(_pickerList);
 
@@ -113,7 +113,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function set isEnabled(value:Boolean):void
 		{
-			_pickerList.isEnabled = value && _setterFunc;
+			_pickerList.isEnabled = value && _setterFunc != null;
 		}
 
 		//---------------------------------------------------------------------

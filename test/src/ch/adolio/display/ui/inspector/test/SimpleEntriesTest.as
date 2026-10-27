@@ -15,7 +15,11 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.LabelInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.ObjectReferenceInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.PickerListInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.TextAreaInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.ToggleSwitchInspectorEntry;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import starling.display.DisplayObject;
@@ -34,6 +38,7 @@ package ch.adolio.display.ui.inspector.test
 			testLabelEntry();
 			testActionEntry();
 			testObjectReferenceEntry();
+			testEnabling();
 		}
 
 		private function testCheckEntry():void
@@ -63,10 +68,10 @@ package ch.adolio.display.ui.inspector.test
 				Assert.equalsInt(setterCalls, 1, "Setter calls after refresh");
 
 				// programmatic selection, silent by default
-				entry.setIsSelected(0);
+				entry.setIsSelected(false);
 				Assert.isTrue(value, "Silent selection not applied");
-				entry.setIsSelected(1);
-				entry.setIsSelected(0, false);
+				entry.setIsSelected(true);
+				entry.setIsSelected(false, false);
 				Assert.isFalse(value, "Selection with callback applied");
 				Assert.equalsInt(setterCalls, 2, "Setter calls after selection with callback");
 			}
@@ -81,6 +86,35 @@ package ch.adolio.display.ui.inspector.test
 			readOnlyEntry.isEnabled = true;
 			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only entry cannot be enabled");
 			readOnlyEntry.dispose();
+		}
+
+		private function testEnabling():void
+		{
+			var getter:Function = function():* { return null; };
+			var setter:Function = function(value:*):void {};
+
+			// entries editable with a setter only
+			for each (var setterFunc:Function in [setter, null])
+			{
+				var entries:Array = [
+					new CheckInspectorEntry("Check", getter, setterFunc),
+					new PickerListInspectorEntry("Picker", [], getter, setterFunc),
+					new SliderInspectorEntry("Slider", function():Number { return 0; }, setterFunc),
+					new TextAreaInspectorEntry("Area", 40, getter, setterFunc),
+					new TextInputInspectorEntry("Input", getter, setterFunc),
+					new ToggleSwitchInspectorEntry("Switch", "On", "Off", getter, setterFunc)
+				];
+
+				for each (var entry:Object in entries)
+				{
+					var context:String = entry.title + (setterFunc != null ? " with setter" : " without setter");
+					entry.isEnabled = false;
+					Assert.isFalse(entry.isEnabled, context + " disabled");
+					entry.isEnabled = true;
+					Assert.isTrue(entry.isEnabled == (setterFunc != null), context + " enabled only with a setter");
+					entry.dispose();
+				}
+			}
 		}
 
 		private function testTextInputEntry():void

@@ -55,7 +55,7 @@ package ch.adolio.display.ui.inspector.entry
 			width = _preferredWidth;
 		}
 
-		public function setIsSelected(value:Number, disableCallback:Boolean = true):void
+		public function setIsSelected(value:Boolean, disableCallback:Boolean = true):void
 		{
 			_disableCallback = disableCallback;
 			_check.isSelected = value;
@@ -96,7 +96,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function set isEnabled(value:Boolean):void
 		{
-			_check.isEnabled = value && _setterFunc;
+			_check.isEnabled = value && _setterFunc != null;
 		}
 
 		//---------------------------------------------------------------------

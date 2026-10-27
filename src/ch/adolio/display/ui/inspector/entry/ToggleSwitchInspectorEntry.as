@@ -62,7 +62,7 @@ package ch.adolio.display.ui.inspector.entry
 			return _toggleSwitch.isSelected;
 		}
 
-		public function setIsSelected(value:Number, disableCallback:Boolean = true):void
+		public function setIsSelected(value:Boolean, disableCallback:Boolean = true):void
 		{
 			_disableCallback = disableCallback;
 			_toggleSwitch.isSelected = value;
@@ -103,7 +103,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function set isEnabled(value:Boolean):void
 		{
-			_toggleSwitch.isEnabled = value && _setterFunc;
+			_toggleSwitch.isEnabled = value && _setterFunc != null;
 		}
 
 		//---------------------------------------------------------------------

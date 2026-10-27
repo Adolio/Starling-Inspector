@@ -50,7 +50,7 @@ package ch.adolio.display.ui.inspector.entry
 				_input.height = _preferredHeight;
 
 			_input.text = getterFunc();
-			_input.isEditable = _setterFunc;
+			_input.isEditable = _setterFunc != null;
 			_input.validate();
 			addChild(_input);
 
@@ -81,7 +81,7 @@ package ch.adolio.display.ui.inspector.entry
 
 		public function set isEnabled(value:Boolean):void
 		{
-			_input.isEnabled = value && _setterFunc;
+			_input.isEnabled = value && _setterFunc != null;
 		}
 
 		//---------------------------------------------------------------------
