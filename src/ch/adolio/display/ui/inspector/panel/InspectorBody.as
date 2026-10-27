@@ -120,18 +120,29 @@ package ch.adolio.display.ui.inspector.panel
 				_entriesContainer.setChildIndex(children[i], i);
 		}
 
+		/**
+		 * Orders two entries by title (by name for display objects which are not inspector entries), regardless of the
+		 * case.
+		 */
 		public function entriesSorting(a:DisplayObject, b:DisplayObject):Number
 		{
-			var aName:String = a.name;
-			var bName:String = b.name;
+			var aName:String = findSortingName(a);
+			var bName:String = findSortingName(b);
 
-			if (a is InspectorEntry)
-				aName = (a as InspectorEntry).title;
+			// names differing only by the case keep a stable order
+			var order:int = compareNames(aName.toLowerCase(), bName.toLowerCase());
+			return order != 0 ? order : compareNames(aName, bName);
+		}
 
-			if (b is InspectorEntry)
-				bName = (b as InspectorEntry).title;
+		private static function findSortingName(entry:DisplayObject):String
+		{
+			var name:String = entry is InspectorEntry ? (entry as InspectorEntry).title : entry.name;
+			return name ? name : "";
+		}
 
-			return aName > bName ? 1.0 : -1.0;
+		private static function compareNames(a:String, b:String):int
+		{
+			return a < b ? -1 : (a > b ? 1 : 0);
 		}
 
 		//---------------------------------------------------------------------

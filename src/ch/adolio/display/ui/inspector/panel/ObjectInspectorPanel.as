@@ -182,7 +182,6 @@ package ch.adolio.display.ui.inspector.panel
 
 			// reset stack
 			refreshBackButton();
-			body.sortEntriesAlphabetically();
 		}
 
 		override public function close(dispose:Boolean = false):void
@@ -242,10 +241,15 @@ package ch.adolio.display.ui.inspector.panel
 			// dispoes all entries
 			_body.removeEntries(true);
 
+			// members sorted by name, then the methods
+			var description:XML = describeType(_object);
 			if (_object is FilterChain)
-				createFilterChainEntries();
+				createFilterChainEntries(description);
 			else
-				createEntriesFromClassDescription();
+				createMemberEntries(description);
+
+			_body.sortEntriesAlphabetically();
+			createMethodEntries(description);
 
 			// setup size at the first inspection, then keep it from an object to another
 			if (!_hasSizeBeenSetup)
@@ -257,10 +261,10 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
-		private function createFilterChainEntries():void
+		private function createFilterChainEntries(description:XML):void
 		{
 			// create entries from class description
-			createEntriesFromClassDescription();
+			createMemberEntries(description);
 
 			// add each filter as an inspector entry to allow inspection
 			var filterChain:FilterChain = _object as FilterChain;
@@ -268,11 +272,8 @@ package ch.adolio.display.ui.inspector.panel
 				addObjectReferenceEntryFromObject("filter [" + i + "]", filterChain.getFilterAt(i));
 		}
 
-		private function createEntriesFromClassDescription():void
+		private function createMemberEntries(description:XML):void
 		{
-			// variable (for static objects)
-			var description:XML = describeType(_object);
-
 			// variables
 			for each (var variable:XML in description.variable)
 				addMemberEntry(String(variable.@name), String(variable.@type), ACCESS_READ_WRITE, variable.metadata);
@@ -289,24 +290,23 @@ package ch.adolio.display.ui.inspector.panel
 
 				addMemberEntry(String(accessor.@name), String(accessor.@type), String(accessor.@access), accessor.metadata);
 			}
+		}
 
-			// methods
+		private function createMethodEntries(description:XML):void
+		{
+			// methods without parameter, which are not ignored
+			var methodNames:Array = [];
 			for each (var method:XML in description.method)
 			{
 				var methodName:String = method.@name;
-
-				// ignore certain methods
-				if (ignoredMethods.indexOf(methodName) != -1)
-					continue;
-
-				// only treat zero parameters methods
-				var parametersCount:uint = method.parameter.length();
-				if (parametersCount > 0)
-					continue;
-
-				// add method entry
-				addBasicMethodEntry(methodName);
+				if (ignoredMethods.indexOf(methodName) == -1 && method.parameter.length() == 0)
+					methodNames.push(methodName);
 			}
+
+			// sorted by name
+			methodNames.sort(Array.CASEINSENSITIVE);
+			for each (methodName in methodNames)
+				addBasicMethodEntry(methodName);
 		}
 
 		/**
@@ -410,7 +410,6 @@ package ch.adolio.display.ui.inspector.panel
 				}
 			);
 
-			entry.title = "zzzAction " + methodName; // HACK: zzz to sort to the end
 			addEntry(entry);
 		}
 

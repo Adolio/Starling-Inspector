@@ -183,6 +183,23 @@ package ch.adolio.display.ui.inspector.test
 			Assert.isNull(findActionEntry("Call doActionWith()"), "Method with parameters skipped");
 			Assert.isNull(findActionEntry("Call dispose()"), "Ignored method skipped");
 
+			// members sorted by name, then the methods sorted by name
+			var memberTitles:Array = [];
+			var methodLabels:Array = [];
+			for each (var entry:DisplayObject in _panel.body.entries)
+			{
+				if (entry is ActionInspectorEntry)
+					methodLabels.push((entry as ActionInspectorEntry).actionButton.label);
+				else
+					Assert.equalsInt(methodLabels.length, 0, "Member after the methods: " + (entry as InspectorEntry).title);
+
+				if (entry is InspectorEntry && !(entry is ActionInspectorEntry))
+					memberTitles.push((entry as InspectorEntry).title);
+			}
+
+			Assert.isTrue(memberTitles.join() == memberTitles.concat().sort(Array.CASEINSENSITIVE).join(), "Members sorted: " + memberTitles.join());
+			Assert.isTrue(methodLabels.join() == "Call animate(),Call doAction()", "Methods sorted: " + methodLabels.join());
+
 			findActionEntry("Call doAction()").actionButton.dispatchEventWith(Event.TRIGGERED);
 			Assert.equalsInt(_object.actionCalls, 1, "Method called");
 		}

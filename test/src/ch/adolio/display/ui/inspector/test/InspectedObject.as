@@ -68,6 +68,11 @@ package ch.adolio.display.ui.inspector.test
 			_writeOnly = value;
 		}
 
+		public function animate():void
+		{
+			// nothing to animate
+		}
+
 		public function doAction():void
 		{
 			actionCalls++;

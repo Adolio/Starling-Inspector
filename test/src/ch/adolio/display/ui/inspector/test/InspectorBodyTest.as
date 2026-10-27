@@ -34,10 +34,18 @@ package ch.adolio.display.ui.inspector.test
 			// a body showing its content its own way, without entries container
 			var body:InspectorBody = new InspectorBody(null);
 			var entries:Vector.<DisplayObject> = addEntries(body);
+
+			// an entry without name
+			var unnamedEntry:Quad = new Quad(10, 10);
+			DisposalProbe.watch(unnamedEntry);
+			body.addEntry(unnamedEntry);
+			entries.push(unnamedEntry);
+
 			try
 			{
+				// sorted regardless of the case, an entry without name first
 				body.sortEntriesAlphabetically();
-				Assert.isTrue(namesOf(body.entries) == "a,b,c", "Entries sorted: " + namesOf(body.entries));
+				Assert.isTrue(namesOf(body.entries) == ",a,B,c", "Entries sorted: " + namesOf(body.entries));
 
 				body.removeEntries(true);
 				Assert.equalsInt(body.entries.length, 0, "Entries removed");
@@ -58,8 +66,8 @@ package ch.adolio.display.ui.inspector.test
 			{
 				// the entries & their display are sorted, the other children of the container staying first
 				body.sortEntriesAlphabetically();
-				Assert.isTrue(namesOf(body.entries) == "a,b,c", "Entries sorted: " + namesOf(body.entries));
-				Assert.isTrue(namesOf(childrenOf(body.container)) == "header,a,b,c", "Entries shown sorted: " + namesOf(childrenOf(body.container)));
+				Assert.isTrue(namesOf(body.entries) == "a,B,c", "Entries sorted: " + namesOf(body.entries));
+				Assert.isTrue(namesOf(childrenOf(body.container)) == "header,a,B,c", "Entries shown sorted: " + namesOf(childrenOf(body.container)));
 
 				// only the entries are removed, without disposal unless asked
 				body.removeEntries();
@@ -83,7 +91,7 @@ package ch.adolio.display.ui.inspector.test
 		private static function addEntries(body:InspectorBody):Vector.<DisplayObject>
 		{
 			var entries:Vector.<DisplayObject> = new Vector.<DisplayObject>();
-			for each (var name:String in ["c", "a", "b"])
+			for each (var name:String in ["c", "B", "a"])
 			{
 				var entry:Quad = new Quad(10, 10);
 				entry.name = name;
