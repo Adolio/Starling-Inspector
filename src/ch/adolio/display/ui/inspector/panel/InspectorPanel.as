@@ -503,6 +503,23 @@ package ch.adolio.display.ui.inspector.panel
 			_isDraggable = value;
 		}
 
+		/**
+		 * Whether the panel keeps itself within the screen (true by default): when added to the stage, dragged, or
+		 * when its height follows its content.
+		 *
+		 * <p>Disable it for a panel placed by its parent, especially a parent positioned only once the panel is added:
+		 * the panel would otherwise move itself to fit the previous position of its parent.</p>
+		 */
+		public function get staysInScreenBounds():Boolean
+		{
+			return _staysInScreenBounds;
+		}
+
+		public function set staysInScreenBounds(value:Boolean):void
+		{
+			_staysInScreenBounds = value;
+		}
+
 		//---------------------------------------------------------------------
 		//-- Size management
 		//---------------------------------------------------------------------

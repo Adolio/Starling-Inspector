@@ -54,6 +54,7 @@ package ch.adolio.display.ui.inspector.test
 				testResizing();
 				testTouchesElsewhere();
 				testFreePanel();
+				testPanelPlacedByContainer();
 			}
 			finally
 			{
@@ -186,6 +187,31 @@ package ch.adolio.display.ui.inspector.test
 			panel.removeFromParent(true);
 		}
 
+		private function testPanelPlacedByContainer():void
+		{
+			var panel:TestPanel = new TestPanel();
+			Assert.isTrue(panel.staysInScreenBounds, "Panel staying in the screen bounds by default");
+
+			// a container placed for a narrower panel, positioned for the new one only once it is added
+			var container:Sprite = new Sprite();
+			container.x = _screen.right - 210;
+			_layer.addChild(container);
+			try
+			{
+				panel.width = 300;
+				panel.height = 150;
+				panel.staysInScreenBounds = false;
+				container.addChild(panel);
+				container.x = _screen.right - 310;
+				Assert.equalsNumber(panel.x, 0, EPSILON, "Panel left where its container places it");
+				Assert.isFalse(panel.staysInScreenBounds, "Panel free from the screen bounds");
+			}
+			finally
+			{
+				container.removeFromParent(true);
+			}
+		}
+
 		private function testColorSelectorPlacement():void
 		{
 			var rootLayer:DisplayObjectContainer = InspectorConfiguration.ROOT_LAYER;
@@ -247,11 +273,6 @@ import starling.events.Touch;
 /** Panel simulating the touches of the user on its header & size grabber. */
 class TestPanel extends InspectorPanel
 {
-	public function set staysInScreenBounds(value:Boolean):void
-	{
-		_staysInScreenBounds = value;
-	}
-
 	public function dragHeader(fromX:Number, fromY:Number, toX:Number, toY:Number, otherTouches:Vector.<Touch> = null):void
 	{
 		TouchSimulator.drag(_headerBackground, fromX, fromY, toX, toY, otherTouches);
