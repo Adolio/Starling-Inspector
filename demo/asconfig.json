@@ -23,23 +23,5 @@
 	"application": "application.xml",
 	"files": [
 		"src/ch/adolio/Main.as"
-	],
-	"airOptions": {
-		"windows": {
-			"target": "native",
-			"output": "bin/Starling-Inspector-Demo.exe",
-			"signingOptions": {
-				"storetype": "pkcs12",
-				"keystore": "cert/starling-inspector-demo.p12"
-			}
-		},
-		"air":
-		{
-			"output": "bin/Starling-Inspector.air",
-			"signingOptions": {
-				"storetype": "pkcs12",
-				"keystore": "cert/starling-inspector-demo.p12"
-			}
-		}
-	}
+	]
 }

@@ -14,7 +14,7 @@ The Starling Inspector is an AS3 library which will enable display list inspecti
 
 ## ▶️ Try it!
 
-Go to the [demo](./demo/) folder, configure the project & run it or if you get the latest release, the demo binary should be available in the archive.
+Go to the [demo](./demo/) folder, configure the project & run it.
 
 ## ⌨️ How to use?
 
