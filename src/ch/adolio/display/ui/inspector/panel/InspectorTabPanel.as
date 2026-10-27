@@ -66,18 +66,9 @@ package ch.adolio.display.ui.inspector.panel
 
 		protected function setupTabContentFromTabBar():void
 		{
-			// setup body for currently selected tab index
-			for (var i:uint; i < _tabBar.dataProvider.length; ++i)
-			{
-				if (_tabBar.selectedIndex == i)
-				{
-					body = _tabBar.dataProvider.getItemAt(i).body;
-					return;
-				}
-			}
-
-			// no valid body found
-			body = null;
+			// setup body for currently selected tab index, none without valid selection
+			var index:int = _tabBar.selectedIndex;
+			body = index >= 0 && index < _tabBar.dataProvider.length ? _tabBar.dataProvider.getItemAt(index).body : null;
 		}
 
 		/**

@@ -166,7 +166,7 @@ package ch.adolio.display.ui.inspector.entry
 					_colorPickerPanel.y = touch.getLocation(InspectorConfiguration.ROOT_LAYER).y;
 				}
 
-				// force stage re-addition to perfom checks
+				// force stage re-addition to perform checks
 				if (_colorPickerPanel.parent != null)
 					_colorPickerPanel.removeFromParent();
 

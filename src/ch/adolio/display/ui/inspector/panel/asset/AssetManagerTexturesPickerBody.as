@@ -38,7 +38,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 		private static var _lastFilter:String;
 
 		// filter
-		private var MIN_FILTER_CHARACTERS:uint = 3; // prevent showing too much textures
+		private static const MIN_FILTER_CHARACTERS:uint = 3; // prevent showing too much textures
 		private var _searchInput:TextInput;
 		private var _powerOfTwoTexturesOnly:Boolean = true;
 
@@ -81,7 +81,6 @@ package ch.adolio.display.ui.inspector.panel.asset
 			layout.verticalAlign = VerticalAlign.TOP;
 			layout.gap = InspectorConfiguration.COMPONENTS_PADDING;
 			_scrollContainer.layout = layout;
-			_scrollContainer.interactionMode = ScrollInteractionMode.TOUCH_AND_SCROLL_BARS;
 			_scrollContainer.horizontalScrollPolicy = ScrollPolicy.OFF;
 			_scrollContainer.scrollBarDisplayMode = ScrollBarDisplayMode.FIXED_FLOAT;
 			_scrollContainer.interactionMode = ScrollInteractionMode.MOUSE;

@@ -26,7 +26,7 @@ package ch.adolio.utils
 
 			var classSplitIndex:int = className.indexOf("::");
 			if (classSplitIndex != -1)
-				className = className.substr(classSplitIndex+2, className.length - classSplitIndex+2);
+				className = className.substr(classSplitIndex + 2);
 
 			if (object is DisplayObject)
 			{
@@ -67,7 +67,7 @@ package ch.adolio.utils
 					if (containerChild == child)
 						return true;
 
-					// recusively look for the child, if found stop the search
+					// recursively look for the child, if found stop the search
 					if (isChildOf(containerChild, child))
 						return true;
 				}

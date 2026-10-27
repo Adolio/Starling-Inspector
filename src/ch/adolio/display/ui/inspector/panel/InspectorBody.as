@@ -185,7 +185,6 @@ package ch.adolio.display.ui.inspector.panel
 		override public function set width(value:Number):void
 		{
 			_preferredWidth = value;
-			super.width = _preferredWidth;
 
 			if (_entriesContainer)
 				_entriesContainer.width = value;
@@ -204,7 +203,6 @@ package ch.adolio.display.ui.inspector.panel
 		override public function set height(value:Number):void
 		{
 			_preferredHeight = value;
-			super.height = _preferredHeight;
 
 			if (_entriesContainer)
 				_entriesContainer.height = value;

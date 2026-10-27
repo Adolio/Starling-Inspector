@@ -238,7 +238,7 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function setupEntries():void
 		{
-			// dispoes all entries
+			// dispose all entries
 			_body.removeEntries(true);
 
 			// members sorted by name, then the methods
@@ -405,7 +405,7 @@ package ch.adolio.display.ui.inspector.panel
 					}
 					catch (e:Error)
 					{
-						trace("An error occured while calling " + methodName + " on " + _object + ". Error:" + e);
+						trace("An error occurred while calling " + methodName + " on " + _object + ". Error:" + e);
 					}
 				}
 			);

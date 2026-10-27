@@ -62,7 +62,6 @@ package ch.adolio.display.ui.inspector.entry
 			if (!isNaN(_preferredHeight) && _preferredHeight > 0)
 				_pickerList.height = _preferredHeight;
 
-			_pickerList.x = _label.x + _label.width + 5;
 			_pickerList.dataProvider = _itemsList;
 			_pickerList.selectedIndex = findItemIndex(getterFunc());
 			_pickerList.isEnabled = _setterFunc;

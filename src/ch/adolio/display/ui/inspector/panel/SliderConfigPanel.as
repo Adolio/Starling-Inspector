@@ -11,13 +11,10 @@
 package ch.adolio.display.ui.inspector.panel
 {
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
-	import feathers.layout.VerticalLayout;
 	import org.osflash.signals.Signal;
 
 	public class SliderConfigPanel extends InspectorPanel
 	{
-		private var _verticalLayout:VerticalLayout;
-
 		// UI elements
 		private var _minTextInput:TextInputInspectorEntry;
 		private var _maxTextInput:TextInputInspectorEntry;

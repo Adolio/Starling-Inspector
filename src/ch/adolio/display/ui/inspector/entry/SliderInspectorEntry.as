@@ -554,11 +554,11 @@ package ch.adolio.display.ui.inspector.entry
 			var sliderWidth:Number = availableWidth * InspectorConfiguration.SLIDER_ENTRY_SLIDER_INPUT_WIDTH_RATIO;
 			var textInputWidth:Number =  availableWidth - (sliderWidth + _sliderExtraRightPadding + InspectorConfiguration.COMPONENTS_PADDING);
 
-			// text input min width contraint
+			// text input min width constraint
 			if (!isNaN(InspectorConfiguration.SLIDER_ENTRY_TEXT_INPUT_MIN_WIDTH))
 				textInputWidth = Math.max(textInputWidth, InspectorConfiguration.SLIDER_ENTRY_TEXT_INPUT_MIN_WIDTH);
 
-			//  text input max width contraint
+			//  text input max width constraint
 			if (!isNaN(InspectorConfiguration.SLIDER_ENTRY_TEXT_INPUT_MAX_WIDTH))
 				textInputWidth = Math.min(textInputWidth, InspectorConfiguration.SLIDER_ENTRY_TEXT_INPUT_MAX_WIDTH);
 

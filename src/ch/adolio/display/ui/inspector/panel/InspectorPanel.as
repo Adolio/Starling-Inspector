@@ -15,7 +15,6 @@ package ch.adolio.display.ui.inspector.panel
 	import ch.adolio.display.ui.inspector.entry.SeparatorInspectorEntry;
 	import feathers.controls.Button;
 	import feathers.controls.Label;
-	import feathers.layout.VerticalLayout;
 	import flash.geom.Point;
 	import flash.geom.Rectangle;
 	import starling.core.Starling;
@@ -49,7 +48,6 @@ package ch.adolio.display.ui.inspector.panel
 
 		// body
 		protected var _bodyContainer:Sprite;
-		protected var _vLayout:VerticalLayout;
 		protected var _body:InspectorBody;
 		private var _defaultBody:InspectorBody;
 
@@ -192,7 +190,6 @@ package ch.adolio.display.ui.inspector.panel
 			_closeButton = null;
 			_refreshButton = null;
 			_bodyContainer = null;
-			_vLayout = null;
 			_body = null;
 			_defaultBody = null;
 			_footer = null;
