@@ -92,6 +92,7 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new AssetTextureImportPanelTest());
 			_testsRunner.addTest(new AssetManagerTexturesPickerPanelTest());
 			_testsRunner.addTest(new AssetManagerTextureListItemTest());
+			_testsRunner.addTest(new SharedPanelsTest());
 
 			// asynchronous tests
 			_testsRunner.addTestAsync(new AssetTextureImportFileTest());

@@ -34,6 +34,16 @@ package ch.adolio.display.ui.inspector.entry
 		private static var _colorPickerPanel:ColorSelectorPanel;
 		private var _previewContainer:Sprite;
 
+		/** Disposes the color selector shared by the color entries, when created: the next opening creates a new one. */
+		public static function disposeColorSelector():void
+		{
+			if (_colorPickerPanel)
+			{
+				_colorPickerPanel.removeFromParent(true);
+				_colorPickerPanel = null;
+			}
+		}
+
 		public function ColorInspectorEntry(title:String, getterFunc:Function, setterFunc:Function = null)
 		{
 			_title = title;

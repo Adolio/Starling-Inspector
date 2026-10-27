@@ -10,6 +10,9 @@
 
 package ch.adolio.display.ui.inspector
 {
+	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
+	import ch.adolio.display.ui.inspector.entry.SliderInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.ObjectInspectorPanel;
 	import starling.display.DisplayObjectContainer;
 
 	public class InspectorConfiguration
@@ -74,5 +77,19 @@ package ch.adolio.display.ui.inspector
 		public static var TEXTURE_IMPORT_SCALE_MAX:Number = 4;
 		public static var TEXTURE_IMPORT_SCALE_STEP:Number = 1;
 		public static var TEXTURE_IMPORT_SCALE_DEFAULT:Number = 1;
+
+		/**
+		 * Disposes the panels shared by all the inspectors (the object inspector, the color selector & the slider
+		 * configuration panel), so that the next ones are created with the current configuration.
+		 *
+		 * <p>Panels read the configuration (root layer, style names, sizes & colors) when created, and the shared ones
+		 * are kept once created: call this method after changing the configuration once panels were used.</p>
+		 */
+		public static function disposeSharedPanels():void
+		{
+			ObjectInspectorPanel.disposeInstance();
+			ColorInspectorEntry.disposeColorSelector();
+			SliderInspectorEntry.disposeConfigPanel();
+		}
 	}
 }

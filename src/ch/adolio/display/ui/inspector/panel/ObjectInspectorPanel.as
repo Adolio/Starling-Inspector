@@ -95,6 +95,13 @@ package ch.adolio.display.ui.inspector.panel
 			return _instance;
 		}
 
+		/** Disposes the shared object inspector, when created: the next access creates a new one. */
+		static public function disposeInstance():void
+		{
+			if (_instance)
+				_instance.removeFromParent(true);
+		}
+
 		public function ObjectInspectorPanel()
 		{
 			super();

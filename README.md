@@ -56,6 +56,15 @@ InspectorConfiguration.STYLE_NAME_LABEL_PANEL_TITLE = "custom-inspector-panel-ti
 InspectorConfiguration.COMPONENTS_PADDING = 12;
 ```
 
+Panels read the configuration when they are created. To change it once panels were used (for instance when switching
+between two parts of an application), dispose the panels shared by all the inspectors (object inspector, color selector
+& slider configuration panel), so that they are created again with the new configuration:
+
+```actionscript
+InspectorConfiguration.COMPONENTS_PADDING = 6;
+InspectorConfiguration.disposeSharedPanels();
+```
+
 ## 📦 How to install?
 
 - Use the `.swc` file provided in each release.

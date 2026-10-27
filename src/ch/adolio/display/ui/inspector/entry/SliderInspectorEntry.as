@@ -51,6 +51,19 @@ package ch.adolio.display.ui.inspector.entry
 		private static var _configPanel:SliderConfigPanel;
 		private var _configButton:Button;
 
+		/**
+		 * Disposes the configuration panel shared by the slider entries, when created: the next opening creates a new
+		 * one.
+		 */
+		public static function disposeConfigPanel():void
+		{
+			if (_configPanel)
+			{
+				_configPanel.removeFromParent(true);
+				_configPanel = null;
+			}
+		}
+
 		public function SliderInspectorEntry(title:String,
 		                                     getterFunc:Function,
 		                                     setterFunc:Function = null,
