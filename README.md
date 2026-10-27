@@ -92,10 +92,11 @@ npx --yes asconfigc --sdk <air-sdk-path> --project demo/asconfig.json  # demo
 
 - [Adobe AIR SDK](https://airsdk.harman.com) 33.1 or later (tested with 33.1 & 51.3)
 
-## 🖇 Dependencies
+## 🖇 Dependencies (included in `libs` folder)
 
-- [Feathers UI (Starling)](https://github.com/feathersui/feathersui-starling) 4.x
-- AS3 Signal (see `as3-signal.swc` in library folder)
+- [Starling Framework](https://github.com/Gamua/Starling-Framework) 2.8, under the Simplified BSD License: see [libs/README.md](libs/README.md)
+- [Feathers UI](https://github.com/feathersui/feathersui-starling) 4.1.1, under the Simplified BSD License: see [libs/README.md](libs/README.md)
+- [AS3 Signals](https://github.com/robertpenner/as3-signals) 0.9, under the MIT License: see [libs/README.md](libs/README.md)
 
 ## 🧪 Tests
 
