@@ -94,8 +94,9 @@ arguments).
 
 ### ♻️ Lifecycle & ownership
 
-- `close()` removes a panel from its parent, to be shown again later; `close(true)` disposes it as well. The texture
-  importation & texture picker panels are made for one use: closing them disposes them
+- `close()` removes a panel from its parent, to be shown again later; `close(true)` disposes it as well. The close
+  button of the header disposes the panels made for one use (`disposesOnClose`), as the texture importation & texture
+  picker panels, which also dispose themselves once a texture is imported or selected
 - A texture entry keeps its preview panel once closed, to show it again, and disposes it with the entry or once the
   entry has no texture
 - A body set with `body` stays owned by its creator: a panel only disposes the default body it created, once replaced.

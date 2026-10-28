@@ -105,10 +105,10 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testClosedWhileLoading(next:Function):void
 		{
-			// a panel closed during the loading imports nothing
+			// a panel closed (& disposed, as by its close button) during the loading imports nothing
 			var panel:AssetTextureImportPanel = createPanel();
 			panel.importFile(writeImage("flower.png"));
-			panel.close();
+			panel.close(true);
 			defer(function():void
 			{
 				Assert.isTrue(_importedAliases.join() == "", "No importation notified: " + _importedAliases.join());

@@ -14,7 +14,11 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTexturesPickerPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import feathers.controls.Button;
 	import starling.assets.AssetManager;
+	import starling.display.DisplayObject;
+	import starling.display.DisplayObjectContainer;
+	import starling.events.Event;
 	import starling.textures.Texture;
 
 	public class AssetManagerTexturesPickerPanelTest implements ITest
@@ -24,7 +28,7 @@ package ch.adolio.display.ui.inspector.test
 			var assetManager:AssetManager = new AssetManager();
 			assetManager.verbose = false;
 
-			// a picker is created for one selection: closing it disposes it
+			// a picker is created for one selection: closing it by the user disposes it
 			var picker:AssetManagerTexturesPickerPanel = new AssetManagerTexturesPickerPanel(assetManager, false);
 			picker.textureSelected.add(function(texture:Texture, alias:String):void {});
 			InspectorConfiguration.ROOT_LAYER.addChild(picker);
@@ -33,9 +37,15 @@ package ch.adolio.display.ui.inspector.test
 			{
 				Assert.isTrue(picker.title.indexOf("POT") == -1, "Title without power of two flag: " + picker.title);
 
+				// closing without disposal keeps the picker, as for any panel
 				picker.close();
 				Assert.isNull(picker.parent, "Picker removed when closed");
-				Assert.isTrue(picker.isDisposed, "Picker disposed when closed");
+				Assert.isFalse(picker.isDisposed, "Picker kept when closed without disposal");
+
+				InspectorConfiguration.ROOT_LAYER.addChild(picker);
+				findCloseButton(picker).dispatchEventWith(Event.TRIGGERED);
+				Assert.isNull(picker.parent, "Picker removed by its close button");
+				Assert.isTrue(picker.isDisposed, "Picker disposed by its close button");
 				Assert.equalsInt(picker.textureSelected.numListeners, 0, "Picker listeners released");
 			}
 			finally
@@ -45,6 +55,23 @@ package ch.adolio.display.ui.inspector.test
 
 				assetManager.purge();
 			}
+		}
+
+		/** Finds the close button of the header of a panel. */
+		private static function findCloseButton(container:DisplayObjectContainer):Button
+		{
+			for (var i:int = 0; i < container.numChildren; i++)
+			{
+				var child:DisplayObject = container.getChildAt(i);
+				if (child is Button && (child as Button).label == "X")
+					return child as Button;
+
+				var found:Button = child is DisplayObjectContainer ? findCloseButton(child as DisplayObjectContainer) : null;
+				if (found)
+					return found;
+			}
+
+			return null;
 		}
 	}
 }

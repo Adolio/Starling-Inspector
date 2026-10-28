@@ -75,6 +75,7 @@ package ch.adolio.display.ui.inspector.panel
 
 		// state
 		protected var _isDisposed:Boolean;
+		protected var _disposesOnClose:Boolean = false;
 
 		/**
 		 * Creates a panel of the default size (see <code>InspectorConfiguration</code>), whose height follows its entries
@@ -217,6 +218,21 @@ package ch.adolio.display.ui.inspector.panel
 		public function get isDisposed():Boolean
 		{
 			return _isDisposed;
+		}
+
+		/**
+		 * Whether the close button of the header disposes the panel (false by default), for a panel made for one use.
+		 *
+		 * <p>Only the close button follows it: <code>close</code> disposes the panel only when asked.</p>
+		 */
+		public function get disposesOnClose():Boolean
+		{
+			return _disposesOnClose;
+		}
+
+		public function set disposesOnClose(value:Boolean):void
+		{
+			_disposesOnClose = value;
 		}
 
 		private function setupSizeGrabber():void
@@ -421,7 +437,7 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function onCloseButtonTriggered(event:Event):void
 		{
-			close();
+			close(_disposesOnClose);
 		}
 
 		protected function onRefreshButtonTriggered(event:Event):void

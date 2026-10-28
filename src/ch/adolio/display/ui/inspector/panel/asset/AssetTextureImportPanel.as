@@ -73,6 +73,9 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 			super(true, true);
 
+			// made for one importation
+			disposesOnClose = true;
+
 			// setup title
 			title = "Texture importation";
 		}
@@ -279,14 +282,8 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 			// done, notified before the panel is closed & disposed
 			textureImported.dispatch(texture, alias);
-			close();
+			close(true);
 			return true;
-		}
-
-		/** Always disposes the panel. */
-		override public function close(dispose:Boolean = false):void
-		{
-			super.close(true);
 		}
 
 		override public function dispose():void

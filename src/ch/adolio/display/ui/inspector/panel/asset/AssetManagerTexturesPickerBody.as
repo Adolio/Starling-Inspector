@@ -121,7 +121,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 		{
 			// close the import panel opened from this body
 			if (_importPanel && !_importPanel.isDisposed)
-				_importPanel.close();
+				_importPanel.close(true);
 
 			_importPanel = null;
 

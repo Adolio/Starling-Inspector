@@ -46,6 +46,9 @@ package ch.adolio.display.ui.inspector.panel.asset
 		{
 			super(true, true);
 
+			// made for one selection
+			disposesOnClose = true;
+
 			_assetsManager = assetsManager;
 
 			// setup title
@@ -87,13 +90,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 		protected function onTextureSelected(texture:Texture, textureAlias:String):void
 		{
 			textureSelected.dispatch(texture, textureAlias);
-			close();
-		}
-
-		/** Always disposes the panel. */
-		override public function close(dispose:Boolean = false):void
-		{
-			super.close(true);
+			close(true);
 		}
 
 		override public function dispose():void
