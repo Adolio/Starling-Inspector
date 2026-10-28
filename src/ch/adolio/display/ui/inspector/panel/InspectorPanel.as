@@ -70,8 +70,8 @@ package ch.adolio.display.ui.inspector.panel
 		private var _sizeGrabber:Quad;
 
 		// screen
-		private static var screenBounds:Rectangle = new Rectangle();
-		private static var touchLocation:Point = new Point();
+		private static var _screenBounds:Rectangle = new Rectangle();
+		private static var _touchLocation:Point = new Point();
 
 		// state
 		protected var _isDisposed:Boolean;
@@ -255,43 +255,43 @@ package ch.adolio.display.ui.inspector.panel
 		public function checkScreenBounds():void
 		{
 			// compute screen bounds in the parent space
-			Starling.current.stage.getScreenBounds(parent, screenBounds);
+			Starling.current.stage.getScreenBounds(parent, _screenBounds);
 			var panelBounds:Rectangle = bounds;
 
 			// check top
-			if (panelBounds.top < screenBounds.top)
-				y = screenBounds.top;
+			if (panelBounds.top < _screenBounds.top)
+				y = _screenBounds.top;
 
 			// check bottom
-			if (panelBounds.bottom > screenBounds.bottom)
+			if (panelBounds.bottom > _screenBounds.bottom)
 			{
 				// resize if larger than the screen
-				if (panelBounds.height > screenBounds.height)
+				if (panelBounds.height > _screenBounds.height)
 				{
-					height = screenBounds.height;
+					height = _screenBounds.height;
 					panelBounds = bounds; // update bounds
 				}
 
 				// move up
-				y = screenBounds.bottom - panelBounds.height;
+				y = _screenBounds.bottom - panelBounds.height;
 			}
 
 			// check left
-			if (panelBounds.left < screenBounds.left)
-				x = screenBounds.left;
+			if (panelBounds.left < _screenBounds.left)
+				x = _screenBounds.left;
 
 			// check right
-			if (panelBounds.right > screenBounds.right)
+			if (panelBounds.right > _screenBounds.right)
 			{
 				// resize if larger than the screen
-				if (panelBounds.width > screenBounds.width)
+				if (panelBounds.width > _screenBounds.width)
 				{
-					width = screenBounds.width;
+					width = _screenBounds.width;
 					panelBounds = bounds; // update bounds
 				}
 
 				// move left
-				x = screenBounds.right - panelBounds.width;
+				x = _screenBounds.right - panelBounds.width;
 			}
 		}
 
@@ -377,9 +377,9 @@ package ch.adolio.display.ui.inspector.panel
 				case TouchPhase.MOVED:
 
 					// update position
-					touch.getLocation(parent, touchLocation);
-					x = _positionAtGrab.x + Math.round(touchLocation.x - _dragOffset.x);
-					y = _positionAtGrab.y + Math.round(touchLocation.y - _dragOffset.y);
+					touch.getLocation(parent, _touchLocation);
+					x = _positionAtGrab.x + Math.round(_touchLocation.x - _dragOffset.x);
+					y = _positionAtGrab.y + Math.round(_touchLocation.y - _dragOffset.y);
 
 					// check bounds
 					if (_staysInScreenBounds)
@@ -411,10 +411,10 @@ package ch.adolio.display.ui.inspector.panel
 				case TouchPhase.MOVED:
 
 					// update dimensions
-					touch.getLocation(parent, touchLocation);
-					Starling.current.stage.getScreenBounds(parent, screenBounds);
-					width = Math.min(_widthAtGrab + Math.round(touchLocation.x - _sideGrabOffset.x), screenBounds.right - x);
-					height = Math.min(_heightAtGrab + Math.round(touchLocation.y - _sideGrabOffset.y), screenBounds.bottom - y);
+					touch.getLocation(parent, _touchLocation);
+					Starling.current.stage.getScreenBounds(parent, _screenBounds);
+					width = Math.min(_widthAtGrab + Math.round(_touchLocation.x - _sideGrabOffset.x), _screenBounds.right - x);
+					height = Math.min(_heightAtGrab + Math.round(_touchLocation.y - _sideGrabOffset.y), _screenBounds.bottom - y);
 					break;
 			}
 		}
