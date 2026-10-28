@@ -73,7 +73,7 @@ Its public variables & accessors become entries, sorted by name, followed by a b
 | `int` & `uint` | Slider of whole steps, with guessed limits |
 | `uint` whose name contains `color` | Color (RGB) with a color selector |
 | `String` | Text input, or a list of choices when the name contains `blendMode` or `textureSmoothing` |
-| `Texture` | Texture preview |
+| `Texture` | Texture preview, opening a larger preview when tapped, showing the texture information while hovered |
 | Any other object | Button inspecting the referenced object, the back button returning to the previous one |
 
 Read-only members are shown disabled, write-only members are left out.
@@ -96,6 +96,8 @@ arguments).
 
 - `close()` removes a panel from its parent, to be shown again later; `close(true)` disposes it as well. The texture
   importation & texture picker panels are made for one use: closing them disposes them
+- A texture entry keeps its preview panel once closed, to show it again, and disposes it with the entry or once the
+  entry has no texture
 - A body set with `body` stays owned by its creator: a panel only disposes the default body it created, once replaced.
   A tab panel owns its tab bodies: it disposes a body replaced with `replaceTabBody`, and all of them when disposed
 - Entries listen to their components only while on stage, so they can be created before being shown

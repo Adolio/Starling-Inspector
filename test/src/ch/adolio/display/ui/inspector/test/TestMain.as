@@ -86,6 +86,7 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new PickerListInspectorEntryTest());
 			_testsRunner.addTest(new ColorInspectorEntryTest());
 			_testsRunner.addTest(new TextureInspectorEntryTest());
+			_testsRunner.addTest(new TexturePreviewPanelTest());
 			_testsRunner.addTest(new ObjectInspectorPanelTest());
 			_testsRunner.addTest(new DisplayListInspectorPanelTest());
 			_testsRunner.addTest(new InspectorTabPanelTest());

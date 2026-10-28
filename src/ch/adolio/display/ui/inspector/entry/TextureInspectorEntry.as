@@ -11,12 +11,17 @@
 package ch.adolio.display.ui.inspector.entry
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
+	import ch.adolio.display.ui.inspector.panel.TexturePreviewPanel;
 	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTexturesPickerPanel;
 	import feathers.controls.Button;
 	import feathers.controls.Label;
+	import flash.geom.Point;
 	import starling.assets.AssetManager;
 	import starling.display.Image;
 	import starling.events.Event;
+	import starling.events.Touch;
+	import starling.events.TouchEvent;
+	import starling.events.TouchPhase;
 	import starling.textures.Texture;
 
 	/** Texture entry. */
@@ -32,6 +37,8 @@ package ch.adolio.display.ui.inspector.entry
 		private var _previewSize:Number = InspectorConfiguration.TEXTURE_ENTRY_PREVIEW_SIZE;
 		private var _texture:Texture;
 		private var _textureAlias:String;
+		private var _texturePreviewPanel:TexturePreviewPanel;
+		private static var _touchLocation:Point = new Point();
 		/** Whether the texture picker only lists power of two textures. */
 		public var forcePotTexture:Boolean = false;
 
@@ -84,6 +91,7 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			super.onAddedToStage(e);
 
+			_texturePreview.addEventListener(TouchEvent.TOUCH, onPreviewImageTouched);
 			_loadFromAssetManagerButton.addEventListener(starling.events.Event.TRIGGERED, onLoadFromAssetManagerButtonTriggered);
 
 			refresh();
@@ -93,6 +101,7 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			super.onRemovedFromStage(e);
 
+			_texturePreview.removeEventListener(TouchEvent.TOUCH, onPreviewImageTouched);
 			_loadFromAssetManagerButton.removeEventListener(starling.events.Event.TRIGGERED, onLoadFromAssetManagerButtonTriggered);
 		}
 
@@ -104,10 +113,33 @@ package ch.adolio.display.ui.inspector.entry
 			refreshPreview();
 		}
 
-		/** Shows the current texture in the preview. */
+		/** Shows the current texture in the preview & in the preview panel, which is disposed without texture. */
 		public function refreshPreview():void
 		{
+			// only a texture can be previewed in the panel
 			_texturePreview.texture = _texture;
+			_texturePreview.useHandCursor = _texture != null;
+
+			var panel:TexturePreviewPanel = texturePreviewPanel;
+			if (!panel)
+				return;
+
+			if (_texture)
+				panel.setTexture(_texture, _textureAlias);
+			else
+				panel.close(true);
+		}
+
+		override public function dispose():void
+		{
+			// the preview panel shows the texture of the entry
+			var panel:TexturePreviewPanel = texturePreviewPanel;
+			if (panel)
+				panel.close(true);
+
+			_texturePreviewPanel = null;
+
+			super.dispose();
 		}
 
 		private function onLoadFromAssetManagerButtonTriggered(e:starling.events.Event):void
@@ -139,6 +171,51 @@ package ch.adolio.display.ui.inspector.entry
 
 			// update
 			_setterFunc(_texture);
+		}
+
+		protected function onPreviewImageTouched(e:TouchEvent):void
+		{
+			// opened at the end of a tap on the preview, as a button would be triggered
+			var touch:Touch = e.getTouch(_texturePreview, TouchPhase.ENDED);
+			if (!touch || !_texturePreview.hitTest(touch.getLocation(_texturePreview, _touchLocation)))
+				return;
+
+			openTexturePreviewPanel();
+		}
+
+		/**
+		 * Opens the preview panel of the texture aside the panel of the entry, or brings it in front where it is when
+		 * it is open. Nothing opens without texture.
+		 */
+		public function openTexturePreviewPanel():void
+		{
+			if (!_texture)
+				return;
+
+			if (!texturePreviewPanel)
+				_texturePreviewPanel = new TexturePreviewPanel(_texture, _textureAlias);
+
+			// if possible, place the panel aside the current inspector, unless it is open
+			if (_inspector && !_texturePreviewPanel.parent)
+			{
+				_texturePreviewPanel.x = _inspector.x + _inspector.width + InspectorConfiguration.COMPONENTS_PADDING;
+				_texturePreviewPanel.y = _inspector.y;
+			}
+
+			InspectorConfiguration.ROOT_LAYER.addChild(_texturePreviewPanel);
+		}
+
+		/**
+		 * The preview panel of the texture, kept once closed to be shown again, <code>null</code> before its first
+		 * opening & once disposed.
+		 */
+		public function get texturePreviewPanel():TexturePreviewPanel
+		{
+			// forget a panel disposed elsewhere
+			if (_texturePreviewPanel && _texturePreviewPanel.isDisposed)
+				_texturePreviewPanel = null;
+
+			return _texturePreviewPanel;
 		}
 
 		/** The name of the current texture in the asset manager, <code>null</code> when it has none. */
@@ -176,6 +253,7 @@ package ch.adolio.display.ui.inspector.entry
 			_texturePreview = new Image(_texture);
 			_texturePreview.width = _previewSize;
 			_texturePreview.height = _previewSize;
+			_texturePreview.useHandCursor = _texture != null;
 			addChild(_texturePreview);
 		}
 

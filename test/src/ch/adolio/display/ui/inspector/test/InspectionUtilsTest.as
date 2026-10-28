@@ -24,6 +24,63 @@ package ch.adolio.display.ui.inspector.test
 			testIsNullOrEmpty();
 			testClamp();
 			testIsChildOf();
+			testFormatNumber();
+			testFitting();
+		}
+
+		private function testFitting():void
+		{
+			var quad:Quad = new Quad(40, 20);
+
+			// fitting the width of a wider object, then the height of a taller one
+			InspectionUtils.fitTo(quad, 100, 100);
+			Assert.isTrue(quad.width == 100 && quad.height == 50, "Wide object fitting the width: " + quad.width + "x" + quad.height);
+			InspectionUtils.fitTo(quad, 300, 25);
+			Assert.isTrue(quad.width == 50 && quad.height == 25, "Wide object fitting the height: " + quad.width + "x" + quad.height);
+
+			// fitting a single side
+			InspectionUtils.fitTo(quad, 80, Number.POSITIVE_INFINITY);
+			Assert.isTrue(quad.width == 80 && quad.height == 40, "Width only: " + quad.width + "x" + quad.height);
+			InspectionUtils.scaleToWidth(quad, 20);
+			Assert.isTrue(quad.width == 20 && quad.height == 10, "Scaled to a width: " + quad.width + "x" + quad.height);
+			InspectionUtils.scaleToHeight(quad, 30);
+			Assert.isTrue(quad.width == 60 && quad.height == 30, "Scaled to a height: " + quad.width + "x" + quad.height);
+			quad.dispose();
+
+			// objects without width or height have no ratio to keep: left as they are
+			var flat:Sprite = createFlatSprite(false);
+			InspectionUtils.scaleToHeight(flat, 20);
+			Assert.isTrue(flat.width == 10 && flat.height == 0, "Object without height left as it is: " + flat.width + "x" + flat.height);
+			InspectionUtils.fitTo(flat, 20, Number.POSITIVE_INFINITY);
+			Assert.isTrue(flat.width == 10 && flat.height == 0, "Object without height left as it is when fitted: " + flat.width + "x" + flat.height);
+			flat.dispose();
+
+			var thin:Sprite = createFlatSprite(true);
+			InspectionUtils.scaleToWidth(thin, 20);
+			Assert.isTrue(thin.width == 0 && thin.height == 10, "Object without width left as it is: " + thin.width + "x" + thin.height);
+			thin.dispose();
+		}
+
+		/** Creates a sprite of 10 pixels on one side & none on the other. */
+		private static function createFlatSprite(withoutWidth:Boolean):Sprite
+		{
+			var quad:Quad = new Quad(10, 10);
+			if (withoutWidth)
+				quad.scaleX = 0;
+			else
+				quad.scaleY = 0;
+
+			var sprite:Sprite = new Sprite();
+			sprite.addChild(quad);
+			return sprite;
+		}
+
+		private function testFormatNumber():void
+		{
+			Assert.isTrue(InspectionUtils.formatNumber(10 / 3, 1) == "3.3", "Rounded down: " + InspectionUtils.formatNumber(10 / 3, 1));
+			Assert.isTrue(InspectionUtils.formatNumber(2 / 3, 2) == "0.67", "Rounded up: " + InspectionUtils.formatNumber(2 / 3, 2));
+			Assert.isTrue(InspectionUtils.formatNumber(2, 1) == "2", "No trailing zero: " + InspectionUtils.formatNumber(2, 1));
+			Assert.isTrue(InspectionUtils.formatNumber(-1.25, 0) == "-1", "Whole number: " + InspectionUtils.formatNumber(-1.25, 0));
 		}
 
 		private function testFindObjectName():void

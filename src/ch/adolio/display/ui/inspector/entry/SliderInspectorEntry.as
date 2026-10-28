@@ -183,7 +183,7 @@ package ch.adolio.display.ui.inspector.entry
 			_disableSliderChangeEventReaction = false;
 
 			_disableTextInputChangeEventReaction = disableCallback;
-			_valueTextInput.text = formatNumber(value, _numberPrecision);
+			_valueTextInput.text = InspectionUtils.formatNumber(value, _numberPrecision);
 			_shownText = _valueTextInput.text;
 			_disableTextInputChangeEventReaction = false;
 		}
@@ -236,17 +236,11 @@ package ch.adolio.display.ui.inspector.entry
 			_numberPrecision = value;
 		}
 
-		private static function formatNumber(value:Number, precision:int):String
-		{
-			var pow:Number = Math.pow(10, precision);
-			return (Math.round(value * pow) / pow).toString();
-		}
-
 		/** Shows a value in the text input, without reacting to the text change. */
 		private function showValue(value:Number):void
 		{
 			_disableTextInputChangeEventReaction = true;
-			_valueTextInput.text = formatNumber(value, _numberPrecision);
+			_valueTextInput.text = InspectionUtils.formatNumber(value, _numberPrecision);
 			_shownText = _valueTextInput.text;
 			_disableTextInputChangeEventReaction = false;
 		}

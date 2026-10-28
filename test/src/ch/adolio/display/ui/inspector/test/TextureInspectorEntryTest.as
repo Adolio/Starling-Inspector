@@ -12,8 +12,11 @@ package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
 	import ch.adolio.display.ui.inspector.entry.TextureInspectorEntry;
+	import ch.adolio.display.ui.inspector.panel.InspectorPanel;
+	import ch.adolio.display.ui.inspector.panel.TexturePreviewPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import flash.geom.Rectangle;
 	import starling.assets.AssetManager;
 	import starling.core.Starling;
 	import starling.display.DisplayObjectContainer;
@@ -27,6 +30,8 @@ package ch.adolio.display.ui.inspector.test
 			testPreview();
 			testAssetManager();
 			testNoTexture();
+			testPreviewPanel();
+			testPreviewPanelPlacement();
 		}
 
 		private function testPreview():void
@@ -43,6 +48,7 @@ package ch.adolio.display.ui.inspector.test
 			{
 				Assert.isTrue(entry.title == "Texture", "Title: " + entry.title);
 				Assert.isTrue(findPreview(entry).texture == firstTexture, "Preview of the texture");
+				Assert.isTrue(findPreview(entry).useHandCursor, "Hand cursor over a texture preview");
 
 				// refresh reads the texture again
 				texture = secondTexture;
@@ -53,6 +59,7 @@ package ch.adolio.display.ui.inspector.test
 				texture = null;
 				entry.refresh();
 				Assert.isNull(findPreview(entry).texture, "Preview without texture");
+				Assert.isFalse(findPreview(entry).useHandCursor, "No hand cursor without texture");
 
 				// no selection without an asset manager
 				Assert.isFalse(entry.loadFromAssetManagerButton.isEnabled, "Selection disabled without asset manager");
@@ -108,6 +115,133 @@ package ch.adolio.display.ui.inspector.test
 			}
 
 			Assert.equalsNumber(Starling.current.context.totalGPUMemory, gpuMemory, 0, "GPU memory after entries without texture");
+		}
+
+		private function testPreviewPanel():void
+		{
+			var firstTexture:Texture = Texture.fromColor(4, 4, 0xff0000);
+			var secondTexture:Texture = Texture.fromColor(8, 8, 0x00ff00);
+			var texture:Texture = firstTexture;
+			var entry:TextureInspectorEntry = new TextureInspectorEntry("Texture", null,
+				function():Texture { return texture; },
+				function(value:Texture):void { texture = value; });
+			entry.width = 300;
+
+			InspectorConfiguration.ROOT_LAYER.addChild(entry);
+			var isEntryDisposed:Boolean = false;
+			var firstPanel:TexturePreviewPanel;
+			var secondPanel:TexturePreviewPanel;
+			try
+			{
+				var preview:Image = findPreview(entry);
+				var previewBounds:Rectangle = preview.getBounds(preview.stage);
+				var centerX:Number = previewBounds.x + previewBounds.width * 0.5;
+				var centerY:Number = previewBounds.y + previewBounds.height * 0.5;
+
+				// a touch moving away from the preview opens nothing
+				TouchSimulator.drag(preview, centerX, centerY, previewBounds.right + 50, centerY);
+				Assert.isNull(entry.texturePreviewPanel, "No preview panel opened by a touch moving away");
+
+				// a tap opens the preview of the texture
+				TouchSimulator.tap(preview, centerX, centerY);
+				firstPanel = entry.texturePreviewPanel;
+				Assert.isNotNull(firstPanel, "Preview panel opened by a tap");
+				Assert.isTrue(firstPanel.parent == InspectorConfiguration.ROOT_LAYER, "Preview panel shown in the root layer");
+				Assert.isTrue(firstPanel.texture == firstTexture, "Preview panel showing the texture");
+
+				// the open preview follows the texture
+				texture = secondTexture;
+				entry.refresh();
+				Assert.isTrue(firstPanel.texture == secondTexture, "Preview panel following the refreshed texture");
+
+				// a closed preview is shown again with the current texture
+				firstPanel.close();
+				Assert.isTrue(firstPanel.parent == null && !firstPanel.isDisposed, "Preview panel removed & kept when closed");
+				texture = firstTexture;
+				entry.refresh();
+				TouchSimulator.tap(preview, centerX, centerY);
+				Assert.isTrue(entry.texturePreviewPanel == firstPanel, "Preview panel shown again by a tap");
+				Assert.isTrue(firstPanel.parent == InspectorConfiguration.ROOT_LAYER, "Preview panel shown again in the root layer");
+				Assert.isTrue(firstPanel.texture == firstTexture, "Preview panel shown again with the current texture");
+
+				// the preview is disposed without texture, & no preview opens without texture
+				texture = null;
+				entry.refresh();
+				Assert.isTrue(firstPanel.isDisposed && firstPanel.parent == null, "Preview panel disposed without texture");
+				Assert.isNull(entry.texturePreviewPanel, "No preview panel once disposed");
+				TouchSimulator.tap(preview, centerX, centerY);
+				Assert.isNull(entry.texturePreviewPanel, "No preview panel opened without texture");
+
+				// a tap opens a new preview, disposed with the entry
+				texture = secondTexture;
+				entry.refresh();
+				TouchSimulator.tap(preview, centerX, centerY);
+				secondPanel = entry.texturePreviewPanel;
+				Assert.isTrue(secondPanel != null && secondPanel != firstPanel, "New preview panel opened by a tap");
+				Assert.isTrue(secondPanel.texture == secondTexture, "New preview panel showing the current texture");
+				entry.removeFromParent(true);
+				isEntryDisposed = true;
+				Assert.isTrue(secondPanel.isDisposed && secondPanel.parent == null, "Preview panel disposed with the entry");
+			}
+			finally
+			{
+				closePanel(firstPanel);
+				closePanel(secondPanel);
+				if (!isEntryDisposed)
+					entry.removeFromParent(true);
+
+				firstTexture.dispose();
+				secondTexture.dispose();
+			}
+		}
+
+		private function testPreviewPanelPlacement():void
+		{
+			var texture:Texture = Texture.fromColor(64, 4, 0xff0000);
+			var panel:InspectorPanel = new InspectorPanel();
+			var entry:TextureInspectorEntry = new TextureInspectorEntry("Texture", null, function():Texture { return texture; }, null);
+			panel.addEntry(entry);
+			panel.y = 20;
+
+			InspectorConfiguration.ROOT_LAYER.addChild(panel);
+			var previewPanel:TexturePreviewPanel;
+			try
+			{
+				var preview:Image = findPreview(entry);
+				var previewBounds:Rectangle = preview.getBounds(preview.stage);
+				var centerX:Number = previewBounds.x + previewBounds.width * 0.5;
+				var centerY:Number = previewBounds.y + previewBounds.height * 0.5;
+
+				// the preview opens aside the panel of the entry
+				TouchSimulator.tap(preview, centerX, centerY);
+				previewPanel = entry.texturePreviewPanel;
+				Assert.equalsNumber(previewPanel.x, panel.x + panel.width + InspectorConfiguration.COMPONENTS_PADDING, 0.01, "Preview panel aside the panel");
+				Assert.equalsNumber(previewPanel.y, panel.y, 0.01, "Preview panel at the height of the panel");
+
+				// an open preview is brought in front where it is
+				previewPanel.x = 10;
+				InspectorConfiguration.ROOT_LAYER.addChild(panel);
+				TouchSimulator.tap(preview, centerX, centerY);
+				Assert.equalsNumber(previewPanel.x, 10, 0.01, "Open preview panel left where it is");
+				Assert.isTrue(InspectorConfiguration.ROOT_LAYER.getChildIndex(previewPanel) == InspectorConfiguration.ROOT_LAYER.numChildren - 1, "Open preview panel brought in front");
+
+				// a closed preview opens aside the panel again
+				previewPanel.close();
+				TouchSimulator.tap(preview, centerX, centerY);
+				Assert.equalsNumber(previewPanel.x, panel.x + panel.width + InspectorConfiguration.COMPONENTS_PADDING, 0.01, "Preview panel aside the panel again");
+			}
+			finally
+			{
+				panel.removeFromParent(true);
+				closePanel(previewPanel);
+				texture.dispose();
+			}
+		}
+
+		private static function closePanel(panel:TexturePreviewPanel):void
+		{
+			if (panel && !panel.isDisposed)
+				panel.removeFromParent(true);
 		}
 
 		private static function findPreview(container:DisplayObjectContainer):Image

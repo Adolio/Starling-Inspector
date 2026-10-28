@@ -11,6 +11,7 @@
 package ch.adolio.display.ui.inspector.panel.asset
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
+	import ch.adolio.utils.InspectionUtils;
 	import feathers.controls.Label;
 	import org.osflash.signals.Signal;
 	import starling.display.Image;
@@ -158,22 +159,16 @@ package ch.adolio.display.ui.inspector.panel.asset
 			isSelected = false;
 		}
 
-		private static function formatNumber(value:Number, precision:int):String
-		{
-			var pow:Number = Math.pow(10, precision);
-			return (Math.round(value * pow) / pow).toString();
-		}
-
 		private function setupTexturePropertiesLabel():void
 		{
 			var properties:String = "";
 
 			// add texture size
-			properties += formatNumber(_texture.frameWidth, 1) + "x" + formatNumber(_texture.frameHeight, 1);
+			properties += InspectionUtils.formatNumber(_texture.frameWidth, 1) + "x" + InspectionUtils.formatNumber(_texture.frameHeight, 1);
 
 			// add source size
 			if (_texture.scale != 1.0)
-				properties += " (" + formatNumber(_texture.frameWidth * _texture.scale, 1) + "x" + formatNumber(_texture.frameHeight * _texture.scale, 1) + ")";
+				properties += " (" + InspectionUtils.formatNumber(_texture.frameWidth * _texture.scale, 1) + "x" + InspectionUtils.formatNumber(_texture.frameHeight * _texture.scale, 1) + ")";
 
 			// add scale
 			properties += " - " + _texture.scale+"x";

@@ -75,5 +75,76 @@ package ch.adolio.utils
 
 			return false;
 		}
+
+		/**
+		 * Returns the text of a number rounded to a given count of decimals, without trailing zeros.
+		 *
+		 * @param value The number to format
+		 * @param precision The count of decimals
+		 */
+		public static function formatNumber(value:Number, precision:int):String
+		{
+			var pow:Number = Math.pow(10, precision);
+			return (Math.round(value * pow) / pow).toString();
+		}
+
+		/**
+		 * Resizes a display object to the largest size within a given size, keeping its ratio. An object without width
+		 * or height has no ratio to keep: it is left as it is.
+		 *
+		 * @param displayObject The display object to resize
+		 * @param maxWidth The width not to exceed, <code>Number.POSITIVE_INFINITY</code> to only fit the height
+		 * @param maxHeight The height not to exceed, <code>Number.POSITIVE_INFINITY</code> to only fit the width
+		 */
+		public static function fitTo(displayObject:DisplayObject, maxWidth:Number, maxHeight:Number):void
+		{
+			var ratio:Number = displayObject.width / displayObject.height;
+			var maxRatio:Number = maxWidth / maxHeight;
+
+			if (ratio > maxRatio)
+				scaleToWidth(displayObject, maxWidth);
+			else
+				scaleToHeight(displayObject, maxHeight);
+		}
+
+		/**
+		 * Resizes a display object to a given width, keeping its ratio. An object without width or height is left as it
+		 * is.
+		 *
+		 * @param displayObject The display object to resize
+		 * @param width The width to set
+		 */
+		public static function scaleToWidth(displayObject:DisplayObject, width:Number):void
+		{
+			if (!hasRatio(displayObject))
+				return;
+
+			var ratio:Number = displayObject.width / displayObject.height;
+			displayObject.width = width;
+			displayObject.height = width / ratio;
+		}
+
+		/**
+		 * Resizes a display object to a given height, keeping its ratio. An object without width or height is left as it
+		 * is.
+		 *
+		 * @param displayObject The display object to resize
+		 * @param height The height to set
+		 */
+		public static function scaleToHeight(displayObject:DisplayObject, height:Number):void
+		{
+			if (!hasRatio(displayObject))
+				return;
+
+			var ratio:Number = displayObject.width / displayObject.height;
+			displayObject.width = height * ratio;
+			displayObject.height = height;
+		}
+
+		/** Returns whether a display object has a width & a height, so a ratio to keep. */
+		private static function hasRatio(displayObject:DisplayObject):Boolean
+		{
+			return displayObject.width > 0 && displayObject.height > 0;
+		}
 	}
 }

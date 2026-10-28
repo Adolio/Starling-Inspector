@@ -14,10 +14,12 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.entry.TextInputInspectorEntry;
 	import ch.adolio.display.ui.inspector.entry.TextureInspectorEntry;
 	import ch.adolio.display.ui.inspector.panel.InspectorPanel;
+	import ch.adolio.display.ui.inspector.panel.TexturePreviewPanel;
 	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTextureListItem;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import feathers.controls.Button;
+	import feathers.controls.Label;
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
 	import starling.display.Image;
@@ -41,12 +43,17 @@ package ch.adolio.display.ui.inspector.test
 			var listItemSize:Number = InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE;
 			var listItemPreviewSize:Number = InspectorConfiguration.TEXTURE_LIST_ITEM_PREVIEW_SIZE;
 			var listItemColor:uint = InspectorConfiguration.COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR;
+			var previewInfoColor:uint = InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_COLOR;
+			var previewInfoAlpha:Number = InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_ALPHA;
+			var previewInfoPadding:Number = InspectorConfiguration.TEXTURE_PREVIEW_INFO_PADDING;
+			var valueLabelStyleName:String = InspectorConfiguration.STYLE_NAME_LABEL_ENTRY_VALUE;
 			try
 			{
 				testDefaults();
 				testEntries();
 				testPanels();
 				testTextureListItem();
+				testTexturePreview();
 			}
 			finally
 			{
@@ -60,6 +67,10 @@ package ch.adolio.display.ui.inspector.test
 				InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE = listItemSize;
 				InspectorConfiguration.TEXTURE_LIST_ITEM_PREVIEW_SIZE = listItemPreviewSize;
 				InspectorConfiguration.COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR = listItemColor;
+				InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_COLOR = previewInfoColor;
+				InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_ALPHA = previewInfoAlpha;
+				InspectorConfiguration.TEXTURE_PREVIEW_INFO_PADDING = previewInfoPadding;
+				InspectorConfiguration.STYLE_NAME_LABEL_ENTRY_VALUE = valueLabelStyleName;
 			}
 		}
 
@@ -76,6 +87,9 @@ package ch.adolio.display.ui.inspector.test
 			Assert.equalsNumber(InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE, 144, 0, "Texture list item size");
 			Assert.equalsNumber(InspectorConfiguration.TEXTURE_LIST_ITEM_PREVIEW_SIZE, 96, 0, "Texture list item preview size");
 			Assert.equalsInt(InspectorConfiguration.COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR, 0xdddddd, "Texture list item color");
+			Assert.equalsInt(InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_COLOR, 0xffffff, "Texture preview information color");
+			Assert.equalsNumber(InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_ALPHA, 0.6, 0, "Texture preview information alpha");
+			Assert.equalsNumber(InspectorConfiguration.TEXTURE_PREVIEW_INFO_PADDING, 4, 0, "Texture preview information padding");
 		}
 
 		private function testEntries():void
@@ -149,6 +163,36 @@ package ch.adolio.display.ui.inspector.test
 			finally
 			{
 				item.dispose();
+				texture.dispose();
+			}
+		}
+
+		private function testTexturePreview():void
+		{
+			InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_COLOR = 0x123456;
+			InspectorConfiguration.COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_ALPHA = 0.3;
+			InspectorConfiguration.TEXTURE_PREVIEW_INFO_PADDING = 10;
+			InspectorConfiguration.STYLE_NAME_LABEL_ENTRY_VALUE = "test-value-label";
+			var texture:Texture = Texture.fromColor(8, 8, 0xff0000);
+			var panel:TexturePreviewPanel = new TexturePreviewPanel(texture, "texture");
+			try
+			{
+				// the content holds the image, the information background, then the information label
+				var content:DisplayObjectContainer = panel.body.entries[0] as DisplayObjectContainer;
+				var background:Quad = content.getChildAt(1) as Quad;
+				Assert.equalsInt(background.color, 0x123456, "Texture information color");
+				Assert.equalsNumber(background.alpha, 0.3, 0.001, "Texture information alpha");
+
+				var label:Label = panel.textureInfoLabel;
+				Assert.equalsNumber(label.x, 10, 0, "Texture information left padding");
+				Assert.equalsNumber(label.y, 10, 0, "Texture information top padding");
+				Assert.equalsNumber(background.width, label.width + 20, 0.01, "Texture information background width");
+				Assert.equalsNumber(background.height, label.height + 20, 0.01, "Texture information background height");
+				Assert.isTrue(label.styleName == "test-value-label", "Texture information style name: " + label.styleName);
+			}
+			finally
+			{
+				panel.dispose();
 				texture.dispose();
 			}
 		}

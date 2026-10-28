@@ -120,6 +120,12 @@ package ch.adolio.display.ui.inspector
 		/** Color of the texture list items, when not selected. */
 		public static var COLOR_TEXTURE_LIST_ITEM_BACKGROUND_COLOR:uint = 0xdddddd;
 
+		/** Color behind the texture information of the texture preview panels. */
+		public static var COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_COLOR:uint = 0xffffff;
+
+		/** Alpha behind the texture information of the texture preview panels, from 0 to 1. */
+		public static var COLOR_TEXTURE_PREVIEW_INFO_BACKGROUND_ALPHA:Number = 0.6;
+
 		//----------------------------------------------------------------------
 		//-- Inspection overlay
 		//----------------------------------------------------------------------
@@ -222,6 +228,9 @@ package ch.adolio.display.ui.inspector
 
 		/** Largest side of the texture preview in the items of the texture picker, in pixels. */
 		public static var TEXTURE_LIST_ITEM_PREVIEW_SIZE:Number = 96;
+
+		/** Padding around the texture information of the texture preview panels, in pixels. */
+		public static var TEXTURE_PREVIEW_INFO_PADDING:Number = 4;
 
 		//----------------------------------------------------------------------
 		//-- Shared panels
