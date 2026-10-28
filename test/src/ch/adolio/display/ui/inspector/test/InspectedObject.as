@@ -63,6 +63,11 @@ package ch.adolio.display.ui.inspector.test
 			return _total;
 		}
 
+		public function get readOnlyTexture():Texture
+		{
+			return texture;
+		}
+
 		public function set writeOnly(value:Number):void
 		{
 			_writeOnly = value;

@@ -97,6 +97,7 @@ package ch.adolio.display.ui.inspector.test
 			assertEntryType("child", ObjectReferenceInspectorEntry);
 			assertEntryType("missing", ObjectReferenceInspectorEntry);
 			assertEntryType("texture", TextureInspectorEntry);
+			assertEntryType("readOnlyTexture", TextureInspectorEntry);
 			assertEntryType("total", SliderInspectorEntry);
 
 			// write-only accessors are not supported
@@ -215,6 +216,15 @@ package ch.adolio.display.ui.inspector.test
 
 			_panel.object = _object;
 			Assert.isTrue(_panel.object == _object, "Object inspected again");
+
+			// navigation to a texture, writable or read-only
+			for each (var textureMember:String in ["texture", "readOnlyTexture"])
+			{
+				(findEntry(textureMember) as TextureInspectorEntry).inspectButton.dispatchEventWith(Event.TRIGGERED);
+				Assert.isTrue(_panel.object == _object.texture, "Texture inspected from '" + textureMember + "'");
+
+				_panel.object = _object;
+			}
 		}
 
 		private function testRefresh():void

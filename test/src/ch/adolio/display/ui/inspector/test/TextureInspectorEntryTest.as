@@ -16,11 +16,13 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.display.ui.inspector.panel.TexturePreviewPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
+	import feathers.controls.Button;
 	import flash.geom.Rectangle;
 	import starling.assets.AssetManager;
 	import starling.core.Starling;
 	import starling.display.DisplayObjectContainer;
 	import starling.display.Image;
+	import starling.events.Event;
 	import starling.textures.Texture;
 
 	public class TextureInspectorEntryTest implements ITest
@@ -32,6 +34,107 @@ package ch.adolio.display.ui.inspector.test
 			testNoTexture();
 			testPreviewPanel();
 			testPreviewPanelPlacement();
+			testInspection();
+			testLayout();
+		}
+
+		private function testLayout():void
+		{
+			var texture:Texture = Texture.fromColor(4, 4, 0xff0000);
+			var selectOnlyEntry:TextureInspectorEntry = new TextureInspectorEntry("Select only", null, function():Texture { return texture; }, null);
+			var entry:TextureInspectorEntry = new TextureInspectorEntry("Inspectable", null, function():Texture { return texture; }, null, false, function(value:Texture):void {});
+			try
+			{
+				// as the other entries: title, then the components filling the width up to the right padding
+				for each (var width:Number in [300, 400, 180])
+				{
+					checkLayout(selectOnlyEntry, width);
+					checkLayout(entry, width);
+				}
+			}
+			finally
+			{
+				selectOnlyEntry.dispose();
+				entry.dispose();
+				texture.dispose();
+			}
+		}
+
+		private static function checkLayout(entry:TextureInspectorEntry, width:Number):void
+		{
+			var padding:Number = InspectorConfiguration.COMPONENTS_PADDING;
+			var context:String = " (" + entry.title + ", " + width + " px)";
+			entry.width = width;
+
+			Assert.equalsNumber(entry.titleLabel.x, InspectorConfiguration.ENTRY_PADDING_LEFT, 0.01, "Title after the left padding" + context);
+			Assert.equalsNumber(entry.titleLabel.width, entry.getLabelWidth(), 0.01, "Title width" + context);
+
+			// the preview keeps its size
+			var preview:Image = findPreview(entry);
+			Assert.equalsNumber(preview.x, entry.titleLabel.x + entry.titleLabel.width + padding, 0.01, "Preview after the title" + context);
+			Assert.equalsNumber(preview.width, InspectorConfiguration.TEXTURE_ENTRY_PREVIEW_SIZE, 0.01, "Preview size" + context);
+
+			// the buttons share the rest equally
+			var selectButton:Button = entry.loadFromAssetManagerButton;
+			Assert.equalsNumber(selectButton.x, preview.x + preview.width + padding, 0.01, "Select button after the preview" + context);
+
+			var lastButton:Button = selectButton;
+			if (entry.inspectButton.visible)
+			{
+				Assert.equalsNumber(entry.inspectButton.x, selectButton.x + selectButton.width + padding, 0.01, "Inspect button after the select button" + context);
+				Assert.equalsNumber(entry.inspectButton.width, selectButton.width, 0.01, "Buttons of the same width" + context);
+				lastButton = entry.inspectButton;
+			}
+
+			Assert.equalsNumber(lastButton.x + lastButton.width, width - InspectorConfiguration.ENTRY_PADDING_RIGHT, 0.01, "Buttons filling the width up to the right padding" + context);
+		}
+
+		private function testInspection():void
+		{
+			var texture:Texture = Texture.fromColor(4, 4, 0xff0000);
+			var current:Texture = null;
+			var inspected:Vector.<Texture> = new Vector.<Texture>();
+
+			// no inspection without request function, the power of two flag staying the fifth parameter
+			var plainEntry:TextureInspectorEntry = new TextureInspectorEntry("Plain", null, function():Texture { return texture; }, null, true);
+			Assert.isFalse(plainEntry.inspectButton.visible, "No inspect button without request function");
+			Assert.isTrue(plainEntry.forcePotTexture, "Power of two flag");
+			plainEntry.dispose();
+
+			var entry:TextureInspectorEntry = new TextureInspectorEntry("Texture", null,
+				function():Texture { return current; },
+				function(value:Texture):void { current = value; },
+				false,
+				function(value:Texture):void { inspected.push(value); });
+			entry.width = 300;
+
+			InspectorConfiguration.ROOT_LAYER.addChild(entry);
+			try
+			{
+				// shown with a request function, enabled only with a texture
+				Assert.isTrue(entry.inspectButton.visible, "Inspect button with a request function");
+				Assert.isFalse(entry.inspectButton.isEnabled, "Inspect button disabled without texture");
+				Assert.isTrue(entry.inspectButton.x + entry.inspectButton.width <= entry.width - InspectorConfiguration.ENTRY_PADDING_RIGHT, "Inspect button within the entry: " + (entry.inspectButton.x + entry.inspectButton.width));
+
+				// a texture set afterwards can be inspected
+				current = texture;
+				entry.refresh();
+				Assert.isTrue(entry.inspectButton.isEnabled, "Inspect button enabled once a texture is set");
+				entry.inspectButton.dispatchEventWith(Event.TRIGGERED);
+				Assert.isTrue(inspected.length == 1 && inspected[0] == texture, "Inspection of the texture requested");
+
+				// a cleared texture cannot
+				current = null;
+				entry.refresh();
+				Assert.isFalse(entry.inspectButton.isEnabled, "Inspect button disabled once the texture is cleared");
+				entry.inspectButton.dispatchEventWith(Event.TRIGGERED);
+				Assert.equalsInt(inspected.length, 1, "No inspection requested without texture");
+			}
+			finally
+			{
+				entry.removeFromParent(true);
+				texture.dispose();
+			}
 		}
 
 		private function testPreview():void

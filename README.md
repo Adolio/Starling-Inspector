@@ -73,7 +73,7 @@ Its public variables & accessors become entries, sorted by name, followed by a b
 | `int` & `uint` | Slider of whole steps, with guessed limits |
 | `uint` whose name contains `color` | Color (RGB) with a color selector |
 | `String` | Text input, or a list of choices when the name contains `blendMode` or `textureSmoothing` |
-| `Texture` | Texture preview, opening a larger preview when tapped, showing the texture information while hovered |
+| `Texture` | Texture preview, opening a larger preview when tapped, showing the texture information while hovered, & button inspecting the texture |
 | Any other object | Button inspecting the referenced object, the back button returning to the previous one |
 
 Read-only members are shown disabled, write-only members are left out.

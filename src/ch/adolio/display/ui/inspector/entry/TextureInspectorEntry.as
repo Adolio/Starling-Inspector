@@ -24,14 +24,19 @@ package ch.adolio.display.ui.inspector.entry
 	import starling.events.TouchPhase;
 	import starling.textures.Texture;
 
-	/** Texture entry. */
+	/**
+	 * Entry showing a texture: a preview opening a larger preview panel when tapped, a button selecting a texture of an
+	 * asset manager & an optional button requesting the inspection of the texture.
+	 */
 	public class TextureInspectorEntry extends InspectorEntry
 	{
 		private var _assetManager:AssetManager;
 		private var _titleLabel:Label;
 		private var _loadFromAssetManagerButton:Button;
+		private var _inspectButton:Button;
 		private var _getterFunc:Function; // return starling.textures.Texture
 		private var _setterFunc:Function; // set starling.textures.Texture
+		private var _inspectRequestFunc:Function;
 
 		private var _texturePreview:Image;
 		private var _previewSize:Number = InspectorConfiguration.TEXTURE_ENTRY_PREVIEW_SIZE;
@@ -52,14 +57,17 @@ package ch.adolio.display.ui.inspector.entry
 		 * @param setterFunc Applies a texture selected by the user: <code>function(value:Texture):void</code>,
 		 *        <code>null</code> to disable the selection
 		 * @param forcePotTexture Whether the texture picker only lists power of two textures
+		 * @param inspectRequestFunc Inspects the texture when the inspect button is triggered:
+		 *        <code>function(value:Texture):void</code>, <code>null</code> to hide the button
 		 */
-		public function TextureInspectorEntry(title:String, assetManager:AssetManager, getterFunc:Function, setterFunc:Function, forcePotTexture:Boolean = false)
+		public function TextureInspectorEntry(title:String, assetManager:AssetManager, getterFunc:Function, setterFunc:Function, forcePotTexture:Boolean = false, inspectRequestFunc:Function = null)
 		{
 			_title = title;
 			_assetManager = assetManager;
 			_getterFunc = getterFunc;
 			_setterFunc = setterFunc;
 			this.forcePotTexture = forcePotTexture;
+			_inspectRequestFunc = inspectRequestFunc;
 
 			_titleLabel = new Label();
 			_titleLabel.styleName = InspectorConfiguration.STYLE_NAME_LABEL_ENTRY_TITLE;
@@ -79,8 +87,17 @@ package ch.adolio.display.ui.inspector.entry
 			_loadFromAssetManagerButton.validate();
 			addChild(_loadFromAssetManagerButton);
 
+			// enabled with a texture, see refreshPreview
+			_inspectButton = new Button();
+			_inspectButton.styleName = InspectorConfiguration.STYLE_NAME_BUTTON;
+			_inspectButton.label = "Inspect";
+			_inspectButton.visible = _inspectRequestFunc != null;
+			_inspectButton.validate();
+			addChild(_inspectButton);
+
 			_texture = _getterFunc();
 			createImage();
+			refreshPreview();
 		}
 
 		//---------------------------------------------------------------------
@@ -93,6 +110,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_texturePreview.addEventListener(TouchEvent.TOUCH, onPreviewImageTouched);
 			_loadFromAssetManagerButton.addEventListener(starling.events.Event.TRIGGERED, onLoadFromAssetManagerButtonTriggered);
+			_inspectButton.addEventListener(starling.events.Event.TRIGGERED, onInspectButtonTriggered);
 
 			refresh();
 		}
@@ -103,6 +121,7 @@ package ch.adolio.display.ui.inspector.entry
 
 			_texturePreview.removeEventListener(TouchEvent.TOUCH, onPreviewImageTouched);
 			_loadFromAssetManagerButton.removeEventListener(starling.events.Event.TRIGGERED, onLoadFromAssetManagerButtonTriggered);
+			_inspectButton.removeEventListener(starling.events.Event.TRIGGERED, onInspectButtonTriggered);
 		}
 
 		override public function refresh():void
@@ -113,12 +132,16 @@ package ch.adolio.display.ui.inspector.entry
 			refreshPreview();
 		}
 
-		/** Shows the current texture in the preview & in the preview panel, which is disposed without texture. */
+		/**
+		 * Shows the current texture in the preview & in the preview panel, which is disposed without texture, and
+		 * enables the inspect button only with a texture.
+		 */
 		public function refreshPreview():void
 		{
-			// only a texture can be previewed in the panel
+			// only a texture can be previewed in the panel & inspected
 			_texturePreview.texture = _texture;
 			_texturePreview.useHandCursor = _texture != null;
+			_inspectButton.isEnabled = _texture != null;
 
 			var panel:TexturePreviewPanel = texturePreviewPanel;
 			if (!panel)
@@ -158,6 +181,12 @@ package ch.adolio.display.ui.inspector.entry
 			}
 
 			InspectorConfiguration.ROOT_LAYER.addChild(assetManagerTexturePicker);
+		}
+
+		private function onInspectButtonTriggered(e:starling.events.Event):void
+		{
+			if (_texture && _inspectRequestFunc != null)
+				_inspectRequestFunc(_texture);
 		}
 
 		protected function onTextureSelected(texture:Texture, textureAlias:String):void
@@ -253,7 +282,6 @@ package ch.adolio.display.ui.inspector.entry
 			_texturePreview = new Image(_texture);
 			_texturePreview.width = _previewSize;
 			_texturePreview.height = _previewSize;
-			_texturePreview.useHandCursor = _texture != null;
 			addChild(_texturePreview);
 		}
 
@@ -273,6 +301,12 @@ package ch.adolio.display.ui.inspector.entry
 			return _loadFromAssetManagerButton;
 		}
 
+		/** The button requesting the inspection of the texture, shown only with a request function. */
+		public function get inspectButton():Button
+		{
+			return _inspectButton;
+		}
+
 		//---------------------------------------------------------------------
 		//-- Size management
 		//---------------------------------------------------------------------
@@ -286,11 +320,19 @@ package ch.adolio.display.ui.inspector.entry
 		{
 			_preferredWidth = value;
 
-			_titleLabel.x = _paddingLeft;
-			_titleLabel.width = getLabelWidth();
+			// the preview keeps its size, the buttons share the rest equally
+			var buttonsCount:int = _inspectButton.visible ? 2 : 1;
+			var buttonsWidth:Number = getAvailableWidthForInputComponents() - (_texturePreview.width + InspectorConfiguration.COMPONENTS_PADDING);
+			var buttonWidth:Number = Math.max((buttonsWidth - InspectorConfiguration.COMPONENTS_PADDING * (buttonsCount - 1)) / buttonsCount, 0);
 
+			_titleLabel.width = getLabelWidth();
+			_loadFromAssetManagerButton.width = buttonWidth;
+			_inspectButton.width = buttonWidth;
+
+			_titleLabel.x = _paddingLeft;
 			_texturePreview.x = _titleLabel.x + _titleLabel.width + InspectorConfiguration.COMPONENTS_PADDING;
 			_loadFromAssetManagerButton.x = _texturePreview.x + _texturePreview.width + InspectorConfiguration.COMPONENTS_PADDING;
+			_inspectButton.x = _loadFromAssetManagerButton.x + _loadFromAssetManagerButton.width + InspectorConfiguration.COMPONENTS_PADDING;
 		}
 
 		override public function get height():Number

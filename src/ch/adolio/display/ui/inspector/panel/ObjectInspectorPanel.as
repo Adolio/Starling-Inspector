@@ -579,7 +579,9 @@ package ch.adolio.display.ui.inspector.panel
 
 		private function addTextureEntry(name:String, read:Function, write:Function):void
 		{
-			addEntry(new TextureInspectorEntry(name, null, read, write, false));
+			// textures are inspected as the other references, read-only ones included
+			addEntry(new TextureInspectorEntry(name, null, read, write, false,
+				function(value:Texture):void { inspect(value, false, true); }));
 		}
 
 		private function addObjectReferenceEntry(name:String, read:Function):void
