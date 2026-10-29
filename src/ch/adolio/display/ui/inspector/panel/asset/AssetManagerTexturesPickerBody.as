@@ -278,6 +278,19 @@ package ch.adolio.display.ui.inspector.panel.asset
 		//-- Size management
 		//---------------------------------------------------------------------
 
+		/** The smallest height showing a row of texture items between the filter & the buttons. */
+		public function get minHeight():Number
+		{
+			var listMinHeight:Number = InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE + _scrollContainer.paddingTop + _scrollContainer.paddingBottom;
+			return _searchInput.height + listMinHeight + _selectButton.height + InspectorConfiguration.COMPONENTS_PADDING * 2;
+		}
+
+		/** The body has no entries container: its content height is its minimum height. */
+		override public function setupHeightFromContent():void
+		{
+			height = minHeight;
+		}
+
 		override public function set width(value:Number):void
 		{
 			_preferredWidth = value;

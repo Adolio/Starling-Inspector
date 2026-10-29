@@ -72,7 +72,7 @@ seconds fails (set in `TestMain`, generous for a loaded machine).
 | `SharedPanelsTest` | Shared object inspector, color selector & slider configuration panel disposed (removed when shown), new ones created at the next use with the current configuration |
 | `ConfigurationTest` | Defaults of the configurable sizes & colors kept from before, entry left & right paddings, texture entry preview size & height, panel minimum size, close button maximum width, tab bar color, texture list item size, preview size & color (shown again once unselected), texture preview information color, alpha, padding & value label style followed by the components created afterwards |
 | `AssetTextureImportFileTest` | Image file in a path with spaces & accents imported under the file name (without extension, or whole), importation refused with an error naming the file for a file which is not an image, a SWF file (its code not run) & a missing file (panel kept open), nothing imported by a panel closed while loading |
-| `AssetManagerTexturesPickerPanelTest` | Title without power of two flag, picker kept when closed without disposal, disposed by its close button with its listeners released |
+| `AssetManagerTexturesPickerPanelTest` | Title without power of two flag, picker kept when closed without disposal, disposed by its close button with its listeners released, list showing a row of items between the filter & the buttons at the first opening & at the smallest height |
 | `AssetManagerTextureListItemTest` | Selection by a tap, direct validation once by a double tap, no selection by a hover, a move or a touch elsewhere, smaller properties text without changing the styles of the theme, item created without theme |
 
 When fixing a bug, add a test reproducing it first.

@@ -63,6 +63,9 @@ package ch.adolio.display.ui.inspector.panel.asset
 			_assetManagerTexturesPickerBody.textureSelected.add(onTextureSelected);
 			body = _assetManagerTexturesPickerBody;
 
+			// measure the new body
+			setupHeight();
+
 			// setup position from last panel
 			if (!isNaN(_lastPosition.x))
 				x = _lastPosition.x;
@@ -131,8 +134,13 @@ package ch.adolio.display.ui.inspector.panel.asset
 				_lastSize.x = width;
 		}
 
+		/** The height is at least the one showing the minimum height of the body (see its <code>minHeight</code>). */
 		override public function set height(value:Number):void
 		{
+			// the default body is replaced during the construction
+			if (_assetManagerTexturesPickerBody)
+				value = Math.max(value, _header.height + _assetManagerTexturesPickerBody.minHeight + _footer.height);
+
 			super.height = value;
 
 			if (_isTrackingSizeUpdate)
