@@ -154,7 +154,7 @@ npx --yes asconfigc --sdk <air-sdk-path> --project demo/asconfig.json  # demo
 
 ## 🔗 Minimum Requirements
 
-- [Adobe AIR SDK](https://airsdk.harman.com) 33.1 or later (tested with 33.1 & 51.3)
+- [Adobe AIR SDK](https://airsdk.wxlift.com) 33.1 or later (tested with 33.1 & 51.3)
 
 ## 🖇 Dependencies (included in `libs` folder)
 
