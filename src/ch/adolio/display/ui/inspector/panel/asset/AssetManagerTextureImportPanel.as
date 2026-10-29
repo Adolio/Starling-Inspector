@@ -36,7 +36,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 	 *
 	 * <p>The panel is made for one importation: closing it, by the user or once a texture is imported, disposes it.</p>
 	 */
-	public class AssetTextureImportPanel extends InspectorPanel
+	public class AssetManagerTextureImportPanel extends InspectorPanel
 	{
 		private var _assetsManager:AssetManager;
 
@@ -65,7 +65,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 		 * @param assetsManager The asset manager receiving the texture
 		 * @param powerOfTwoOnly Whether only power of two textures can be imported
 		 */
-		public function AssetTextureImportPanel(assetsManager:AssetManager, powerOfTwoOnly:Boolean = false)
+		public function AssetManagerTextureImportPanel(assetsManager:AssetManager, powerOfTwoOnly:Boolean = false)
 		{
 			_assetsManager = assetsManager;
 			_powerOfTwoOnly = powerOfTwoOnly;

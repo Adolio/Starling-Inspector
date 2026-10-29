@@ -48,7 +48,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 		// importation
 		private var _importButton:Button;
-		private var _importPanel:AssetTextureImportPanel;
+		private var _importPanel:AssetManagerTextureImportPanel;
 
 		// items
 		private var _selectedItem:AssetManagerTextureListItem;
@@ -265,7 +265,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 			// create import panel, again once the previous one is closed (closing disposes it)
 			if (!_importPanel || _importPanel.isDisposed)
 			{
-				_importPanel = new AssetTextureImportPanel(_assetsManager, _powerOfTwoTexturesOnly);
+				_importPanel = new AssetManagerTextureImportPanel(_assetsManager, _powerOfTwoTexturesOnly);
 				_importPanel.x = _inspector.x + _inspector.width + InspectorConfiguration.COMPONENTS_PADDING;
 				_importPanel.y = _inspector.y;
 

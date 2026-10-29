@@ -11,7 +11,7 @@
 package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
-	import ch.adolio.display.ui.inspector.panel.asset.AssetTextureImportPanel;
+	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTextureImportPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ScenariosTestAsync;
 	import flash.display.BitmapData;
@@ -28,7 +28,7 @@ package ch.adolio.display.ui.inspector.test
 	/**
 	 * Importation of image files as textures, without the file selection.
 	 */
-	public class AssetTextureImportFileTest extends ScenariosTestAsync
+	public class AssetManagerTextureImportFileTest extends ScenariosTestAsync
 	{
 		private static const LOADING_TIMEOUT:int = 20000; // milliseconds, for a loaded machine
 
@@ -61,7 +61,7 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testImage(next:Function):void
 		{
-			var panel:AssetTextureImportPanel = createPanel();
+			var panel:AssetManagerTextureImportPanel = createPanel();
 			panel.importFile(writeImage("bush é.png"));
 			waitFor(function():Boolean { return _importedAliases.length > 0 || panel.importErrorMessage; }, function():void
 			{
@@ -74,7 +74,7 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testFileWithoutExtension(next:Function):void
 		{
-			var panel:AssetTextureImportPanel = createPanel();
+			var panel:AssetManagerTextureImportPanel = createPanel();
 			panel.importFile(writeImage("tree"));
 			waitFor(function():Boolean { return _importedAliases.length > 0 || panel.importErrorMessage; }, function():void
 			{
@@ -106,7 +106,7 @@ package ch.adolio.display.ui.inspector.test
 		private function testClosedWhileLoading(next:Function):void
 		{
 			// a panel closed (& disposed, as by its close button) during the loading imports nothing
-			var panel:AssetTextureImportPanel = createPanel();
+			var panel:AssetManagerTextureImportPanel = createPanel();
 			panel.importFile(writeImage("flower.png"));
 			panel.close(true);
 			defer(function():void
@@ -119,7 +119,7 @@ package ch.adolio.display.ui.inspector.test
 
 		private function checkRefusedFile(file:File, fileName:String, next:Function):void
 		{
-			var panel:AssetTextureImportPanel = createPanel();
+			var panel:AssetManagerTextureImportPanel = createPanel();
 			panel.importFile(file);
 			waitFor(function():Boolean { return _importedAliases.length > 0 || panel.importErrorMessage; }, function():void
 			{
@@ -156,10 +156,10 @@ package ch.adolio.display.ui.inspector.test
 			defer(check);
 		}
 
-		private function createPanel():AssetTextureImportPanel
+		private function createPanel():AssetManagerTextureImportPanel
 		{
 			_importedAliases.length = 0;
-			var panel:AssetTextureImportPanel = new AssetTextureImportPanel(_assetManager, false);
+			var panel:AssetManagerTextureImportPanel = new AssetManagerTextureImportPanel(_assetManager, false);
 			panel.textureImported.add(function(texture:Texture, alias:String):void { _importedAliases.push(alias); });
 			InspectorConfiguration.ROOT_LAYER.addChild(panel);
 			return panel;

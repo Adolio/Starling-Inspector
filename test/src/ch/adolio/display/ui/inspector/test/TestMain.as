@@ -90,7 +90,7 @@ package ch.adolio.display.ui.inspector.test
 			_testsRunner.addTest(new ObjectInspectorPanelTest());
 			_testsRunner.addTest(new DisplayListInspectorPanelTest());
 			_testsRunner.addTest(new InspectorTabPanelTest());
-			_testsRunner.addTest(new AssetTextureImportPanelTest());
+			_testsRunner.addTest(new AssetManagerTextureImportPanelTest());
 			_testsRunner.addTest(new AssetManagerTexturesPickerPanelTest());
 			_testsRunner.addTest(new AssetManagerTextureListItemTest());
 			_testsRunner.addTest(new SharedPanelsTest());
@@ -98,7 +98,7 @@ package ch.adolio.display.ui.inspector.test
 
 			// asynchronous tests, given time to finish on a loaded machine
 			_testsRunner.asyncTestTimeout = 60000;
-			_testsRunner.addTestAsync(new AssetTextureImportFileTest());
+			_testsRunner.addTestAsync(new AssetManagerTextureImportFileTest());
 		}
 
 		private function printResults(testsResult:TestsResult):void

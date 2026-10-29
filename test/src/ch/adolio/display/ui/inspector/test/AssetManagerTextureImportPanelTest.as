@@ -11,7 +11,7 @@
 package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
-	import ch.adolio.display.ui.inspector.panel.asset.AssetTextureImportPanel;
+	import ch.adolio.display.ui.inspector.panel.asset.AssetManagerTextureImportPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import flash.display.Bitmap;
@@ -22,7 +22,7 @@ package ch.adolio.display.ui.inspector.test
 	/**
 	 * Importation of bitmaps as textures, without the file selection.
 	 */
-	public class AssetTextureImportPanelTest implements ITest
+	public class AssetManagerTextureImportPanelTest implements ITest
 	{
 		private var _assetManager:AssetManager;
 		private var _importedAliases:Array = [];
@@ -46,7 +46,7 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testImport():void
 		{
-			var panel:AssetTextureImportPanel = createPanel(false);
+			var panel:AssetManagerTextureImportPanel = createPanel(false);
 			var bitmapData:BitmapData = new BitmapData(4, 4);
 			try
 			{
@@ -71,7 +71,7 @@ package ch.adolio.display.ui.inspector.test
 			var existingTexture:Texture = Texture.fromColor(4, 4, 0xff0000);
 			_assetManager.addAsset("tree", existingTexture);
 
-			var panel:AssetTextureImportPanel = createPanel(false);
+			var panel:AssetManagerTextureImportPanel = createPanel(false);
 			var bitmapData:BitmapData = new BitmapData(4, 4);
 			try
 			{
@@ -92,14 +92,14 @@ package ch.adolio.display.ui.inspector.test
 
 		private function testPowerOfTwo():void
 		{
-			var panel:AssetTextureImportPanel = createPanel(true);
+			var panel:AssetManagerTextureImportPanel = createPanel(true);
 			var bitmapData:BitmapData = new BitmapData(3, 4);
 			try
 			{
 				Assert.isFalse(panel.importBitmap(new Bitmap(bitmapData), "odd"), "Importation refused for a size which is not a power of two");
 				Assert.isNull(_assetManager.getTexture("odd"), "No texture registered");
 				Assert.isTrue(panel.importErrorMessage.length > 0, "Error shown");
-				Assert.isTrue(AssetTextureImportPanel.isPowerOfTwo(64) && !AssetTextureImportPanel.isPowerOfTwo(48), "Power of two check");
+				Assert.isTrue(AssetManagerTextureImportPanel.isPowerOfTwo(64) && !AssetManagerTextureImportPanel.isPowerOfTwo(48), "Power of two check");
 			}
 			finally
 			{
@@ -108,10 +108,10 @@ package ch.adolio.display.ui.inspector.test
 			}
 		}
 
-		private function createPanel(powerOfTwoOnly:Boolean):AssetTextureImportPanel
+		private function createPanel(powerOfTwoOnly:Boolean):AssetManagerTextureImportPanel
 		{
 			_importedAliases.length = 0;
-			var panel:AssetTextureImportPanel = new AssetTextureImportPanel(_assetManager, powerOfTwoOnly);
+			var panel:AssetManagerTextureImportPanel = new AssetManagerTextureImportPanel(_assetManager, powerOfTwoOnly);
 			panel.textureImported.add(function(texture:Texture, alias:String):void { _importedAliases.push(alias); });
 			InspectorConfiguration.ROOT_LAYER.addChild(panel);
 			return panel;
