@@ -136,7 +136,7 @@ package ch.adolio.display.ui.inspector.panel.asset
 		private function releaseItems():void
 		{
 			_scrollContainer.removeChildren();
-			_selectedItem = null;
+			setSelectedItem(null);
 
 			while (_itemsInUse.length > 0)
 			{
@@ -246,10 +246,18 @@ package ch.adolio.display.ui.inspector.panel.asset
 			if (_selectedItem && _selectedItem != item)
 				_selectedItem.isSelected = false;
 
-			_selectedItem = item;
+			setSelectedItem(item);
 
 			if (_selectedItem && withDirectValidation)
 				textureSelected.dispatch(_selectedItem.texture, _selectedItem.textureAlias);
+		}
+
+		private function setSelectedItem(item:AssetManagerTextureListItem):void
+		{
+			_selectedItem = item;
+
+			// nothing to select without item
+			_selectButton.isEnabled = _selectedItem != null;
 		}
 
 		private function onImportButtonTriggered(e:starling.events.Event):void
@@ -298,9 +306,9 @@ package ch.adolio.display.ui.inspector.panel.asset
 
 			_searchInput.width = value;
 			_scrollContainer.width = value;
-			_selectButton.width = (value - InspectorConfiguration.COMPONENTS_PADDING) * 0.75;
+			_selectButton.width = (value - InspectorConfiguration.COMPONENTS_PADDING) * 0.5;
 			_importButton.x = _selectButton.x + _selectButton.width + InspectorConfiguration.COMPONENTS_PADDING;
-			_importButton.width = (value - InspectorConfiguration.COMPONENTS_PADDING) * 0.25;
+			_importButton.width = (value - InspectorConfiguration.COMPONENTS_PADDING) * 0.5;
 		}
 
 		override public function set height(value:Number):void
