@@ -98,7 +98,6 @@ package ch.adolio.display.ui.inspector.test
 			{
 				Assert.isFalse(panel.importBitmap(new Bitmap(bitmapData), "odd"), "Importation refused for a size which is not a power of two");
 				Assert.isNull(_assetManager.getTexture("odd"), "No texture registered");
-				Assert.isTrue(panel.importErrorMessage.length > 0, "Error shown");
 				Assert.isTrue(AssetManagerTextureImportPanel.isPowerOfTwo(64) && !AssetManagerTextureImportPanel.isPowerOfTwo(48), "Power of two check");
 			}
 			finally

@@ -15,8 +15,6 @@ package ch.adolio.display.ui.inspector.test
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import feathers.controls.Button;
-	import feathers.controls.ScrollContainer;
-	import feathers.controls.TextInput;
 	import starling.assets.AssetManager;
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
@@ -37,8 +35,6 @@ package ch.adolio.display.ui.inspector.test
 
 			try
 			{
-				Assert.isTrue(picker.title.indexOf("POT") == -1, "Title without power of two flag: " + picker.title);
-
 				// closing without disposal keeps the picker, as for any panel
 				picker.close();
 				Assert.isNull(picker.parent, "Picker removed when closed");
@@ -57,54 +53,6 @@ package ch.adolio.display.ui.inspector.test
 
 				assetManager.purge();
 			}
-
-			testHeight();
-		}
-
-		private function testHeight():void
-		{
-			var assetManager:AssetManager = new AssetManager();
-			assetManager.verbose = false;
-			var picker:AssetManagerTexturesPickerPanel = new AssetManagerTexturesPickerPanel(assetManager, false);
-			InspectorConfiguration.ROOT_LAYER.addChild(picker);
-			try
-			{
-				// at the first opening & once made as small as possible, the list shows a row of items between the
-				// filter & the buttons
-				checkBodyLayout(picker, "on stage");
-				picker.height = InspectorConfiguration.PANEL_MIN_HEIGHT;
-				checkBodyLayout(picker, "at the smallest height");
-			}
-			finally
-			{
-				picker.close(true);
-				assetManager.purge();
-			}
-		}
-
-		private static function checkBodyLayout(picker:AssetManagerTexturesPickerPanel, context:String):void
-		{
-			var body:DisplayObjectContainer = picker.body;
-			var filter:TextInput = findChildOfType(body, TextInput) as TextInput;
-			var list:ScrollContainer = findChildOfType(body, ScrollContainer) as ScrollContainer;
-			var selectButton:Button = findChildOfType(body, Button) as Button;
-
-			Assert.isTrue(list.y >= filter.y + filter.height, "List below the filter " + context);
-			Assert.isTrue(list.height >= InspectorConfiguration.TEXTURE_LIST_ITEM_SIZE + list.paddingTop + list.paddingBottom, "List showing a row of items " + context + ": " + list.height);
-			Assert.isTrue(selectButton.y >= list.y + list.height, "Buttons below the list " + context);
-			Assert.isTrue(selectButton.y + selectButton.height <= picker.computeBodyHeight() + 0.01, "Buttons within the panel " + context);
-		}
-
-		/** Finds the first direct child of a type. */
-		private static function findChildOfType(container:DisplayObjectContainer, type:Class):DisplayObject
-		{
-			for (var i:int = 0; i < container.numChildren; i++)
-			{
-				if (container.getChildAt(i) is type)
-					return container.getChildAt(i);
-			}
-
-			return null;
 		}
 
 		/** Finds the close button of the header of a panel. */

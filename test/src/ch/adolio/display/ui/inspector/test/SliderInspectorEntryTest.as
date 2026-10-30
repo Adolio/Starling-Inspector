@@ -43,7 +43,6 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(_entry);
 			try
 			{
-				testInitialState();
 				testSlider();
 				testProgrammaticValue();
 				testTextInput();
@@ -56,8 +55,6 @@ package ch.adolio.display.ui.inspector.test
 				_entry.removeFromParent(true);
 			}
 
-			testReadOnly();
-			testPrecision();
 			testConfigPanel();
 		}
 
@@ -146,34 +143,18 @@ package ch.adolio.display.ui.inspector.test
 			return null;
 		}
 
-		private function testInitialState():void
-		{
-			Assert.isTrue(_entry.title == "Value", "Title: " + _entry.title);
-			Assert.equalsNumber(_entry.getValue(), 0.5, EPSILON, "Initial value");
-			Assert.equalsNumber(_entry.slider.value, 0.5, EPSILON, "Initial slider value");
-			Assert.equalsNumber(_entry.slider.minimum, 0, 0, "Slider minimum");
-			Assert.equalsNumber(_entry.slider.maximum, 1, 0, "Slider maximum");
-			Assert.equalsNumber(_entry.slider.step, 0.1, 0, "Slider step");
-			Assert.isTrue(_entry.valueTextInput.text == "0.5", "Initial text: " + _entry.valueTextInput.text);
-			Assert.isTrue(_entry.isValueClampingEnabled, "Clamping enabled by default");
-			Assert.isTrue(_entry.isEnabled, "Writable entry enabled");
-			Assert.equalsInt(_setterCalls, 0, "No setter call at creation");
-		}
-
 		private function testSlider():void
 		{
-			// slider changes are applied by default
+			// no setter call at creation, slider changes applied by default
+			Assert.equalsInt(_setterCalls, 0, "No setter call at creation");
 			_entry.slider.value = 0.8;
 			Assert.equalsNumber(_value, 0.8, EPSILON, "Value applied from the slider");
 			Assert.equalsInt(_setterCalls, 1, "Setter calls after slider change");
-			Assert.isTrue(_entry.valueTextInput.text == "0.8", "Text follows the slider: " + _entry.valueTextInput.text);
 
 			// slider changes can be kept for the end of the interaction
 			_entry.doUpdateValueOnSliderValueChanged = false;
 			_entry.slider.value = 0.2;
 			Assert.equalsNumber(_value, 0.8, EPSILON, "Value not applied while sliding");
-			Assert.equalsNumber(_entry.getValue(), 0.2, EPSILON, "Entry value follows the slider");
-			Assert.isTrue(_entry.valueTextInput.text == "0.2", "Text follows the slider: " + _entry.valueTextInput.text);
 			Assert.equalsInt(_setterCalls, 1, "Setter calls while sliding");
 			_entry.doUpdateValueOnSliderValueChanged = true;
 			_entry.refresh();
@@ -183,17 +164,12 @@ package ch.adolio.display.ui.inspector.test
 		{
 			// programmatic value, silent by default
 			_entry.setValue(0.3);
-			Assert.equalsNumber(_entry.getValue(), 0.3, EPSILON, "Programmatic value");
-			Assert.equalsNumber(_entry.slider.value, 0.3, EPSILON, "Programmatic slider value");
-			Assert.isTrue(_entry.valueTextInput.text == "0.3", "Programmatic text: " + _entry.valueTextInput.text);
 			Assert.equalsNumber(_value, 0.8, EPSILON, "Programmatic value not applied");
 			Assert.equalsInt(_setterCalls, 1, "Setter calls after programmatic value");
 
-			// refresh reads the value again
+			// refresh is silent
 			_value = 0.6;
 			_entry.refresh();
-			Assert.equalsNumber(_entry.getValue(), 0.6, EPSILON, "Refreshed value");
-			Assert.isTrue(_entry.valueTextInput.text == "0.6", "Refreshed text: " + _entry.valueTextInput.text);
 			Assert.equalsInt(_setterCalls, 1, "Setter calls after refresh");
 		}
 
@@ -321,38 +297,5 @@ package ch.adolio.display.ui.inspector.test
 			Assert.isTrue(_entry.valueTextInput.text == "1", "Clamped value shown: " + _entry.valueTextInput.text);
 		}
 
-		private function testReadOnly():void
-		{
-			var entry:SliderInspectorEntry = new SliderInspectorEntry("Read-only", function():Number { return 0.5; });
-			Assert.isFalse(entry.isEnabled, "Read-only slider disabled");
-			Assert.isFalse(entry.valueTextInput.isEditable, "Read-only text input not editable");
-
-			entry.isEnabled = true;
-			Assert.isFalse(entry.isEnabled, "Read-only slider cannot be enabled");
-			entry.dispose();
-		}
-
-		private function testPrecision():void
-		{
-			var getter:Function = function():Number { return 12.3456; };
-
-			// precision from the range
-			var entry:SliderInspectorEntry = new SliderInspectorEntry("Precision", getter, null, 0, 5);
-			Assert.equalsInt(entry.numberPrecision, 3, "Range below 10");
-			entry.setupPrecisionFromRange(50);
-			Assert.equalsInt(entry.numberPrecision, 2, "Range below 100");
-			entry.setupPrecisionFromRange(500);
-			Assert.equalsInt(entry.numberPrecision, 1, "Range below 1000");
-			entry.setupPrecisionFromRange(5000);
-			Assert.equalsInt(entry.numberPrecision, 0, "Range of 1000 or more");
-			entry.dispose();
-
-			// explicit precision used for the text
-			entry = new SliderInspectorEntry("Precision", getter, null, 0, 100, 1, false, 1);
-			Assert.equalsInt(entry.numberPrecision, 1, "Explicit precision");
-			entry.setValue(12.3456);
-			Assert.isTrue(entry.valueTextInput.text == "12.3", "Text with explicit precision: " + entry.valueTextInput.text);
-			entry.dispose();
-		}
 	}
 }

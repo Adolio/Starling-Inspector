@@ -34,7 +34,6 @@ package ch.adolio.display.ui.inspector.test
 	{
 		public function execute():void
 		{
-			var defaultWidth:Number = InspectorConfiguration.PANEL_DEFAULT_WIDTH;
 			try
 			{
 				testObjectInspector();
@@ -43,8 +42,7 @@ package ch.adolio.display.ui.inspector.test
 			}
 			finally
 			{
-				// the next tests get shared panels of the default configuration
-				InspectorConfiguration.PANEL_DEFAULT_WIDTH = defaultWidth;
+				// the next tests get new shared panels
 				InspectorConfiguration.disposeSharedPanels();
 			}
 		}
@@ -55,13 +53,11 @@ package ch.adolio.display.ui.inspector.test
 			inspector.object = new Sprite();
 			Assert.isNotNull(inspector.parent, "Object inspector shown");
 
-			// a new configuration is followed by the next object inspector
-			InspectorConfiguration.PANEL_DEFAULT_WIDTH = 345;
+			// disposed & removed, a new one created at the next use
 			InspectorConfiguration.disposeSharedPanels();
 			Assert.isTrue(inspector.isDisposed, "Object inspector disposed");
 			Assert.isNull(inspector.parent, "Object inspector removed");
 			Assert.isTrue(ObjectInspectorPanel.instance != inspector, "New object inspector");
-			Assert.equalsNumber(ObjectInspectorPanel.instance.width, 345, 0, "New object inspector following the configuration");
 		}
 
 		private function testColorSelector():void

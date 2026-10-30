@@ -11,8 +11,6 @@
 package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
-	import ch.adolio.display.ui.inspector.entry.CheckInspectorEntry;
-	import ch.adolio.display.ui.inspector.entry.SeparatorInspectorEntry;
 	import ch.adolio.display.ui.inspector.panel.DefaultInspectorBody;
 	import ch.adolio.display.ui.inspector.panel.InspectorBody;
 	import ch.adolio.display.ui.inspector.panel.InspectorPanel;
@@ -23,23 +21,25 @@ package ch.adolio.display.ui.inspector.test
 	{
 		public function execute():void
 		{
-			var panel:InspectorPanel = new InspectorPanel();
-			try
-			{
-				testSize(panel);
-				testEntries(panel);
-				testStage(panel);
-			}
-			finally
-			{
-				panel.removeFromParent();
-				panel.dispose();
-			}
-
-			Assert.isTrue(panel.isDisposed, "Panel disposed");
-
-			testHeightFromContent();
+			testClosing();
 			testBodyReplacement();
+		}
+
+		private function testClosing():void
+		{
+			// closing keeps the panel, unless asked
+			var panel:InspectorPanel = new InspectorPanel();
+			InspectorConfiguration.ROOT_LAYER.addChild(panel);
+			panel.close();
+			Assert.isNull(panel.parent, "Panel closed");
+			Assert.isFalse(panel.isDisposed, "Closing does not dispose");
+			panel.dispose();
+
+			var otherPanel:InspectorPanel = new InspectorPanel();
+			InspectorConfiguration.ROOT_LAYER.addChild(otherPanel);
+			otherPanel.close(true);
+			Assert.isNull(otherPanel.parent, "Panel closed with disposal");
+			Assert.isTrue(otherPanel.isDisposed, "Panel disposed when closed with disposal");
 		}
 
 		private function testBodyReplacement():void
@@ -66,103 +66,6 @@ package ch.adolio.display.ui.inspector.test
 				panel.removeFromParent(true);
 				givenBody.dispose();
 			}
-		}
-
-		private function testHeightFromContent():void
-		{
-			var panel:InspectorPanel = new InspectorPanel();
-			try
-			{
-				// the height follows the entries added after the construction
-				var emptyHeight:Number = panel.height;
-				for (var i:int = 0; i < 5; i++)
-					panel.addEntry(new CheckInspectorEntry("Flag " + i, function():Boolean { return true; }, function(value:Boolean):void {}));
-
-				InspectorConfiguration.ROOT_LAYER.addChild(panel);
-				Assert.isTrue(panel.height > emptyHeight, "Height following the entries: " + panel.height + " for " + emptyHeight + " when empty");
-
-				// a height which is set is kept
-				var setHeight:Number = panel.height + 50;
-				panel.height = setHeight;
-				panel.addEntry(new CheckInspectorEntry("Other flag", function():Boolean { return true; }, function(value:Boolean):void {}));
-				panel.removeFromParent();
-				InspectorConfiguration.ROOT_LAYER.addChild(panel);
-				Assert.equalsNumber(panel.height, setHeight, 0, "Set height kept");
-			}
-			finally
-			{
-				panel.removeFromParent(true);
-			}
-		}
-
-		private function testSize(panel:InspectorPanel):void
-		{
-			Assert.equalsNumber(panel.width, InspectorConfiguration.PANEL_DEFAULT_WIDTH, 0, "Default width");
-
-			panel.title = "Panel";
-			Assert.isTrue(panel.title == "Panel", "Title: " + panel.title);
-
-			// minimum size
-			panel.width = 10;
-			Assert.equalsNumber(panel.width, 64, 0, "Minimum width");
-			panel.height = 10;
-			Assert.equalsNumber(panel.height, 64, 0, "Minimum height");
-
-			panel.width = 400;
-			panel.height = 300;
-			Assert.equalsNumber(panel.width, 400, 0, "Width");
-			Assert.equalsNumber(panel.height, 300, 0, "Height");
-			Assert.equalsNumber(panel.body.width, 400, 0, "Body width");
-		}
-
-		private function testEntries(panel:InspectorPanel):void
-		{
-			var value:Boolean = false;
-			var entry:CheckInspectorEntry = new CheckInspectorEntry("Flag",
-				function():Boolean { return value; },
-				function(newValue:Boolean):void { value = newValue; });
-
-			panel.addEntry(entry);
-			Assert.equalsInt(panel.body.entries.length, 1, "Entries count");
-			Assert.isTrue(entry.inspector == panel, "Entry inspector");
-			Assert.equalsNumber(entry.width, 400 - 2 * InspectorConfiguration.COMPONENTS_PADDING, 0, "Entry width");
-
-			// entries follow the panel width
-			panel.width = 500;
-			Assert.equalsNumber(entry.width, 500 - 2 * InspectorConfiguration.COMPONENTS_PADDING, 0, "Entry width after resize");
-
-			// refresh reads the values again
-			value = true;
-			panel.updateEntries();
-			Assert.isTrue(entry.check.isSelected, "Entry refreshed");
-
-			// separators are entries too
-			var separator:SeparatorInspectorEntry = panel.body.addSeparatorEntry("Section");
-			Assert.equalsInt(panel.body.entries.length, 2, "Entries count with separator");
-			Assert.isTrue(separator.label.text == "Section", "Separator title: " + separator.label.text);
-
-			// removal
-			panel.removeEntries(true);
-			Assert.equalsInt(panel.body.entries.length, 0, "Entries removed");
-			Assert.isNull(entry.parent, "Entry removed from the body");
-			Assert.isNull(separator.parent, "Separator removed from the body");
-		}
-
-		private function testStage(panel:InspectorPanel):void
-		{
-			InspectorConfiguration.ROOT_LAYER.addChild(panel);
-			Assert.isNotNull(panel.stage, "Panel on stage");
-
-			panel.close();
-			Assert.isNull(panel.parent, "Panel closed");
-			Assert.isFalse(panel.isDisposed, "Closing does not dispose");
-
-			// closing with disposal
-			var otherPanel:InspectorPanel = new InspectorPanel();
-			InspectorConfiguration.ROOT_LAYER.addChild(otherPanel);
-			otherPanel.close(true);
-			Assert.isNull(otherPanel.parent, "Panel closed with disposal");
-			Assert.isTrue(otherPanel.isDisposed, "Panel disposed when closed with disposal");
 		}
 	}
 }

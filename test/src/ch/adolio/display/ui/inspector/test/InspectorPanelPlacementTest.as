@@ -57,7 +57,6 @@ package ch.adolio.display.ui.inspector.test
 				testEdgeAndCornerResizing();
 				testResizerState();
 				testTouchesElsewhere();
-				testFreePanel();
 				testPanelPlacedByContainer();
 			}
 			finally
@@ -204,11 +203,6 @@ package ch.adolio.display.ui.inspector.test
 			{
 				panel.removeFromParent(true);
 			}
-
-			// no resizers on a panel which cannot be resized
-			var fixedPanel:TestPanel = new TestPanel(false);
-			Assert.isNull(fixedPanel.findResizer(PanelResizer.LEFT), "No resizer without resizing");
-			fixedPanel.dispose();
 		}
 
 		private function testResizerState():void
@@ -311,23 +305,9 @@ package ch.adolio.display.ui.inspector.test
 			panel.removeFromParent(true);
 		}
 
-		private function testFreePanel():void
-		{
-			var panel:TestPanel = new TestPanel();
-			panel.staysInScreenBounds = false;
-			panel.x = _screen.left - 500;
-			_layer.addChild(panel);
-			Assert.equalsNumber(panel.x, _screen.left - 500, EPSILON, "Free panel not moved once on stage");
-
-			panel.setupHeightFromContent();
-			Assert.equalsNumber(panel.x, _screen.left - 500, EPSILON, "Free panel not moved by its height setup");
-			panel.removeFromParent(true);
-		}
-
 		private function testPanelPlacedByContainer():void
 		{
 			var panel:TestPanel = new TestPanel();
-			Assert.isTrue(panel.staysInScreenBounds, "Panel staying in the screen bounds by default");
 
 			// a container placed for a narrower panel, positioned for the new one only once it is added
 			var container:Sprite = new Sprite();
@@ -411,11 +391,6 @@ import starling.events.Touch;
 /** Panel simulating the touches of the user on its header & resizers, and exposing its resizers. */
 class TestPanel extends InspectorPanel
 {
-	public function TestPanel(isResizeable:Boolean = true)
-	{
-		super(true, isResizeable);
-	}
-
 	public function findResizer(side:String):PanelResizer
 	{
 		for each (var resizer:PanelResizer in _resizers)

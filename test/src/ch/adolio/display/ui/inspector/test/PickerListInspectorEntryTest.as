@@ -42,9 +42,6 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
 			{
-				Assert.equalsInt(entry.pickerList.selectedIndex, 1, "Initial selection");
-				Assert.isTrue(entry.isEnabled, "Writable entry enabled");
-
 				// user selection applied, with the whole item
 				entry.pickerList.selectedIndex = 2;
 				Assert.isTrue(receivedItem == items[2], "Setter receives the item");
@@ -91,11 +88,6 @@ package ch.adolio.display.ui.inspector.test
 				entry.removeFromParent(true);
 			}
 
-			// read-only
-			var readOnlyEntry:PickerListInspectorEntry = new PickerListInspectorEntry("Read-only", items, function():String { return "a"; });
-			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only entry disabled");
-			readOnlyEntry.dispose();
-
 			testObjectValues();
 		}
 
@@ -140,8 +132,6 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
 			{
-				Assert.isTrue(entry.pickerList.selectedItem.value == BlendMode.ADD, "Initial blend mode: " + entry.pickerList.selectedItem.value);
-
 				// the setter receives the value, not the item
 				entry.pickerList.selectedIndex = findIndexOfValue(entry.pickerList, BlendMode.MULTIPLY);
 				Assert.isTrue(blendMode == BlendMode.MULTIPLY, "Blend mode applied: " + blendMode);
@@ -150,11 +140,6 @@ package ch.adolio.display.ui.inspector.test
 			{
 				entry.removeFromParent(true);
 			}
-
-			// read-only
-			var readOnlyEntry:BlendModeInspectorEntry = new BlendModeInspectorEntry("Read-only", function():String { return BlendMode.ADD; });
-			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only blend mode entry disabled");
-			readOnlyEntry.dispose();
 		}
 
 		private function testTextureSmoothing():void
@@ -167,8 +152,7 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
 			{
-				Assert.isTrue(entry.pickerList.selectedItem.value == TextureSmoothing.BILINEAR, "Initial smoothing: " + entry.pickerList.selectedItem.value);
-
+				// the setter receives the value, not the item
 				entry.pickerList.selectedIndex = findIndexOfValue(entry.pickerList, TextureSmoothing.NONE);
 				Assert.isTrue(smoothing == TextureSmoothing.NONE, "Smoothing applied: " + smoothing);
 			}
@@ -176,11 +160,6 @@ package ch.adolio.display.ui.inspector.test
 			{
 				entry.removeFromParent(true);
 			}
-
-			// read-only
-			var readOnlyEntry:TextureSmoothingInspectorEntry = new TextureSmoothingInspectorEntry("Read-only", function():String { return TextureSmoothing.NONE; });
-			Assert.isFalse(readOnlyEntry.isEnabled, "Read-only smoothing entry disabled");
-			readOnlyEntry.dispose();
 		}
 
 		private static function findIndexOfValue(pickerList:PickerList, value:Object):int

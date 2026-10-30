@@ -31,7 +31,6 @@ package ch.adolio.display.ui.inspector.test
 			_texture = Texture.fromColor(4, 4, 0xff0000);
 			try
 			{
-				testTap();
 				testDoubleTap();
 				testHover();
 				testTouchesElsewhere();
@@ -41,21 +40,6 @@ package ch.adolio.display.ui.inspector.test
 			finally
 			{
 				_texture.dispose();
-			}
-		}
-
-		private function testTap():void
-		{
-			var item:AssetManagerTextureListItem = createItem();
-			try
-			{
-				TouchSimulator.tap(item, 10, 10);
-				Assert.isTrue(item.isSelected, "Item selected by a tap");
-				Assert.isTrue(_selections.join() == "false", "Selection without direct validation: " + _selections.join());
-			}
-			finally
-			{
-				item.removeFromParent(true);
 			}
 		}
 

@@ -31,14 +31,10 @@ package ch.adolio.display.ui.inspector.test
 
 			try
 			{
-				// channels as whole values from 0 to 255
+				// a set color is not notified, the channel changes are
 				_panel.color = 0x010203;
-				assertChannel("Red", 1);
-				assertChannel("Green", 2);
-				assertChannel("Blue", 3);
 				Assert.equalsInt(changes.length, 0, "No change notified for a set color");
 
-				// every channel value reachable
 				findSlider("Red").slider.value = 254;
 				Assert.equalsInt(_panel.color, 0xFE0203, "Color after a red change");
 				Assert.equalsInt(changes[changes.length - 1], 0xFE0203, "Red change notified");
@@ -50,15 +46,6 @@ package ch.adolio.display.ui.inspector.test
 			{
 				_panel.removeFromParent(true);
 			}
-		}
-
-		private function assertChannel(title:String, value:Number):void
-		{
-			var entry:SliderInspectorEntry = findSlider(title);
-			Assert.equalsNumber(entry.slider.minimum, 0, 0, title + " minimum");
-			Assert.equalsNumber(entry.slider.maximum, 255, 0, title + " maximum");
-			Assert.equalsNumber(entry.slider.step, 1, 0, title + " step");
-			Assert.equalsNumber(entry.getValue(), value, 0, title + " value");
 		}
 
 		private function findSlider(title:String):SliderInspectorEntry

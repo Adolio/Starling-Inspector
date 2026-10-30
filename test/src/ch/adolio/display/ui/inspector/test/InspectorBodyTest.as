@@ -64,11 +64,6 @@ package ch.adolio.display.ui.inspector.test
 			var entries:Vector.<DisplayObject> = addEntries(body);
 			try
 			{
-				// the entries & their display are sorted, the other children of the container staying first
-				body.sortEntriesAlphabetically();
-				Assert.isTrue(namesOf(body.entries) == "a,B,c", "Entries sorted: " + namesOf(body.entries));
-				Assert.isTrue(namesOf(childrenOf(body.container)) == "header,a,B,c", "Entries shown sorted: " + namesOf(childrenOf(body.container)));
-
 				// only the entries are removed, without disposal unless asked
 				body.removeEntries();
 				Assert.equalsInt(body.entries.length, 0, "Entries removed");

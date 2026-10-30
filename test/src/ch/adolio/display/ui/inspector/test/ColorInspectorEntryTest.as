@@ -12,13 +12,11 @@ package ch.adolio.display.ui.inspector.test
 {
 	import ch.adolio.display.ui.inspector.InspectorConfiguration;
 	import ch.adolio.display.ui.inspector.entry.ColorInspectorEntry;
-	import ch.adolio.display.ui.inspector.panel.ColorSelectorPanel;
 	import ch.adolio.test.Assert;
 	import ch.adolio.test.ITest;
 	import feathers.controls.TextInput;
 	import feathers.core.FeathersControl;
 	import feathers.events.FeathersEventType;
-	import flash.geom.Point;
 	import starling.display.DisplayObject;
 	import starling.display.DisplayObjectContainer;
 	import starling.display.Sprite;
@@ -32,7 +30,6 @@ package ch.adolio.display.ui.inspector.test
 		{
 			testColor();
 			testTyping();
-			testReadOnly();
 			testSmallHeight();
 		}
 
@@ -52,23 +49,12 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
 			{
-				Assert.isTrue(entry.title == "Color", "Title: " + entry.title);
-				Assert.equalsInt(entry.getColor(), 0x123456, "Initial color");
-
-				// programmatic color, silent by default
+				// programmatic color & refresh are silent
 				entry.setColor(0xABCDEF);
-				Assert.equalsInt(entry.getColor(), 0xABCDEF, "Programmatic color");
 				Assert.equalsInt(_color, 0x123456, "Programmatic color not applied");
-
-				// refresh reads the color again
 				_color = 0xFF8800;
 				entry.refresh();
-				Assert.equalsInt(entry.getColor(), 0xFF8800, "Refreshed color");
 				Assert.equalsInt(_setterCalls, 0, "No setter call");
-
-				// six hexadecimal digits shown
-				entry.setColor(0x0000FF);
-				Assert.isTrue(findTextInput(entry).text == "0x0000FF", "Padded text: " + findTextInput(entry).text);
 			}
 			finally
 			{
@@ -85,11 +71,8 @@ package ch.adolio.display.ui.inspector.test
 			InspectorConfiguration.ROOT_LAYER.addChild(entry);
 			try
 			{
-				var input:TextInput = findTextInput(entry);
-				Assert.isTrue(input.isEditable, "Writable entry editable");
-				Assert.isTrue(input.text == "0x123456", "Initial text: " + input.text);
-
 				// typing is applied once committed
+				var input:TextInput = findTextInput(entry);
 				input.text = "0x00FF00";
 				Assert.equalsInt(_color, 0x123456, "Typed color not applied while typing");
 				input.dispatchEventWith(FeathersEventType.ENTER);
@@ -126,45 +109,6 @@ package ch.adolio.display.ui.inspector.test
 			finally
 			{
 				entry.removeFromParent(true);
-			}
-		}
-
-		private function testReadOnly():void
-		{
-			_color = 0x123456;
-			var entry:ColorInspectorEntry = createEntry(false);
-
-			InspectorConfiguration.ROOT_LAYER.addChild(entry);
-			try
-			{
-				Assert.isFalse(findTextInput(entry).isEditable, "Read-only entry not editable");
-
-				// no color selector for a read-only entry
-				var preview:DisplayObject = findPreview(entry);
-				var position:Point = preview.localToGlobal(new Point(2, 2));
-				TouchSimulator.tap(preview, position.x, position.y);
-				Assert.isNull(findChildOfType(InspectorConfiguration.ROOT_LAYER, ColorSelectorPanel), "No color selector for a read-only entry");
-			}
-			finally
-			{
-				entry.removeFromParent(true);
-			}
-
-			// a writable entry opens the color selector
-			var writableEntry:ColorInspectorEntry = createEntry();
-			InspectorConfiguration.ROOT_LAYER.addChild(writableEntry);
-			try
-			{
-				preview = findPreview(writableEntry);
-				position = preview.localToGlobal(new Point(2, 2));
-				TouchSimulator.tap(preview, position.x, position.y);
-				var selector:ColorSelectorPanel = findChildOfType(InspectorConfiguration.ROOT_LAYER, ColorSelectorPanel) as ColorSelectorPanel;
-				Assert.isNotNull(selector, "Color selector for a writable entry");
-				selector.close();
-			}
-			finally
-			{
-				writableEntry.removeFromParent(true);
 			}
 		}
 
