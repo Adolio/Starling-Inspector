@@ -155,8 +155,23 @@ package ch.adolio.display.ui.inspector
 		/** Height of the panel footers, in pixels. */
 		public static var PANEL_FOOTER_HEIGHT:Number = 20;
 
-		/** Color of the size grabber of the resizeable panels. */
-		public static var PANEL_FOOTER_SIZE_GRABBER_COLOR:uint = 0x666666;
+		/** Color of the edge & corner resizers of the resizeable panels, shown while hovered or dragged. */
+		public static var PANEL_RESIZER_COLOR:uint = 0x0077b6;
+
+		/** Alpha of the edge & corner resizers, from 0 to 1. */
+		public static var PANEL_RESIZER_ALPHA:Number = 0.4;
+
+		/** Thickness of the edge resizers shown, inside the panel edge, in pixels. */
+		public static var PANEL_EDGE_RESIZER_SIZE:Number = 2;
+
+		/** Thickness of the area grabbing an edge resizer, centered on the panel edge, in pixels. */
+		public static var PANEL_EDGE_RESIZER_GRAB_SIZE:Number = 8;
+
+		/** Size of the triangle shown by the corner resizers, inside the panel corner, in pixels. */
+		public static var PANEL_CORNER_RESIZER_SIZE:Number = 12;
+
+		/** Size of the square area grabbing a corner resizer, centered on the panel corner, in pixels. */
+		public static var PANEL_CORNER_RESIZER_GRAB_SIZE:Number = 16;
 
 		/** Width of the new panels, in pixels. */
 		public static var PANEL_DEFAULT_WIDTH:Number = 300;

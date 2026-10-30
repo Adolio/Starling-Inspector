@@ -129,6 +129,8 @@ InspectorConfiguration.COMPONENTS_PADDING = 6;
 InspectorConfiguration.disposeSharedPanels();
 ```
 
+To show a resize cursor of your own over the panel edges & corners, follow `PanelResizer.stateChanged`.
+
 ## 📦 How to install?
 
 - Use the `.swc` file provided in each release.

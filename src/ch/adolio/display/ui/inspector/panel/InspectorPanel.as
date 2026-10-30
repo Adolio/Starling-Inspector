@@ -28,8 +28,8 @@ package ch.adolio.display.ui.inspector.panel
 
 	/**
 	 * Base of the inspector panels: a header with the title & the close & refresh buttons, a body showing the entries, &
-	 * a footer with a size grabber. The header & the footer drag the panel, which keeps itself within the screen by
-	 * default.
+	 * a footer. The header & the footer drag the panel, which keeps itself within the screen by default. A resizeable
+	 * panel is resized from its edges & corners (see <code>PanelResizer</code>), the opposite sides staying in place.
 	 *
 	 * <p>Subclasses create their entries in <code>createEntries</code>.</p>
 	 */
@@ -62,12 +62,12 @@ package ch.adolio.display.ui.inspector.panel
 		protected var _footer:Sprite;
 		protected var _footerBackground:Quad;
 
-		// size grabber
+		// edge & corner resizers, of the resizeable panels
 		private var _isResizeable:Boolean;
-		private var _sideGrabOffset:Point = new Point();
+		protected var _resizers:Vector.<PanelResizer>;
+		private var _resizeGrabLocation:Point = new Point();
 		private var _widthAtGrab:Number;
 		private var _heightAtGrab:Number;
-		private var _sizeGrabber:Quad;
 
 		// screen
 		private static var _screenBounds:Rectangle = new Rectangle();
@@ -82,7 +82,7 @@ package ch.adolio.display.ui.inspector.panel
 		 * when no default height is configured, until a height is set.
 		 *
 		 * @param isClosable Whether the header shows a close button
-		 * @param isResizeable Whether the footer shows a size grabber
+		 * @param isResizeable Whether the edges & corners resize the panel
 		 * @param isRefreshable Whether the header shows a button refreshing the entries
 		 */
 		public function InspectorPanel(isClosable:Boolean = true, isResizeable:Boolean = true, isRefreshable:Boolean = true)
@@ -140,9 +140,9 @@ package ch.adolio.display.ui.inspector.panel
 			_footerBackground.alpha = InspectorConfiguration.COLOR_PANEL_FOOTER_BACKGROUND_ALPHA;
 			_footer.addChild(_footerBackground);
 
-			// side grabbers
+			// edge & corner resizers
 			if (_isResizeable)
-				setupSizeGrabber();
+				createResizers();
 
 			// create entries
 			createEntries();
@@ -210,8 +210,8 @@ package ch.adolio.display.ui.inspector.panel
 			_defaultBody = null;
 			_footer = null;
 			_footerBackground = null;
-			_sideGrabOffset = null;
-			_sizeGrabber = null;
+			_resizeGrabLocation = null;
+			_resizers = null;
 		}
 
 		/** Whether the panel was disposed. */
@@ -235,11 +235,33 @@ package ch.adolio.display.ui.inspector.panel
 			_disposesOnClose = value;
 		}
 
-		private function setupSizeGrabber():void
+		private function createResizers():void
 		{
-			_sizeGrabber = new Quad(_footerBackground.height, _footerBackground.height, InspectorConfiguration.PANEL_FOOTER_SIZE_GRABBER_COLOR);
-			_sizeGrabber.x = _footerBackground.width - _sizeGrabber.width;
-			_footer.addChild(_sizeGrabber);
+			// the corners above the edges
+			_resizers = new <PanelResizer>[
+				new PanelEdgeResizer(PanelResizer.TOP),
+				new PanelEdgeResizer(PanelResizer.BOTTOM),
+				new PanelEdgeResizer(PanelResizer.LEFT),
+				new PanelEdgeResizer(PanelResizer.RIGHT),
+				new PanelCornerResizer(PanelResizer.TOP_LEFT),
+				new PanelCornerResizer(PanelResizer.TOP_RIGHT),
+				new PanelCornerResizer(PanelResizer.BOTTOM_LEFT),
+				new PanelCornerResizer(PanelResizer.BOTTOM_RIGHT)
+			];
+
+			for each (var resizer:PanelResizer in _resizers)
+				addChild(resizer);
+		}
+
+		/** Places the edge & corner resizers on the panel outline. */
+		private function placeResizers():void
+		{
+			// the height is unknown during the first width setup
+			if (!_resizers || isNaN(_preferredHeight))
+				return;
+
+			for each (var resizer:PanelResizer in _resizers)
+				resizer.setPanelSize(_preferredWidth, _preferredHeight);
 		}
 
 		/** The title shown in the header. */
@@ -331,6 +353,10 @@ package ch.adolio.display.ui.inspector.panel
 			else if (_staysInScreenBounds)
 				checkScreenBounds();
 
+			// keep the resizers above the children added by subclasses
+			for each (var resizer:PanelResizer in _resizers)
+				addChild(resizer);
+
 			// invalidate components
 			_titleLabel.invalidate();
 			_closeButton.invalidate();
@@ -352,8 +378,8 @@ package ch.adolio.display.ui.inspector.panel
 			_closeButton.addEventListener(Event.TRIGGERED, onCloseButtonTriggered);
 			_refreshButton.addEventListener(Event.TRIGGERED, onRefreshButtonTriggered);
 
-			if (_sizeGrabber)
-				_sizeGrabber.addEventListener(TouchEvent.TOUCH, onBottomSideTouched);
+			for each (var resizer:PanelResizer in _resizers)
+				resizer.addEventListener(TouchEvent.TOUCH, onResizerTouched);
 		}
 
 		protected function unregisterFromEvents():void
@@ -363,8 +389,8 @@ package ch.adolio.display.ui.inspector.panel
 			_closeButton.removeEventListener(Event.TRIGGERED, onCloseButtonTriggered);
 			_refreshButton.removeEventListener(Event.TRIGGERED, onRefreshButtonTriggered);
 
-			if (_sizeGrabber)
-				_sizeGrabber.removeEventListener(TouchEvent.TOUCH, onBottomSideTouched);
+			for each (var resizer:PanelResizer in _resizers)
+				resizer.removeEventListener(TouchEvent.TOUCH, onResizerTouched);
 		}
 
 		private function onHeaderTouched(e:TouchEvent):void
@@ -405,9 +431,10 @@ package ch.adolio.display.ui.inspector.panel
 			}
 		}
 
-		private function onBottomSideTouched(e:TouchEvent):void
+		private function onResizerTouched(e:TouchEvent):void
 		{
-			var touch:Touch = e.getTouch(_sizeGrabber);
+			var resizer:PanelResizer = e.currentTarget as PanelResizer;
+			var touch:Touch = e.getTouch(resizer);
 			if (!touch)
 				return;
 
@@ -415,8 +442,10 @@ package ch.adolio.display.ui.inspector.panel
 			{
 				case TouchPhase.BEGAN:
 
-					// setup size grab, in the parent space where the panel is sized
-					touch.getLocation(parent, _sideGrabOffset);
+					// setup the grab, in the parent space where the panel is placed & sized
+					touch.getLocation(parent, _resizeGrabLocation);
+					_positionAtGrab.x = x;
+					_positionAtGrab.y = y;
 					_widthAtGrab = width;
 					_heightAtGrab = height;
 
@@ -426,12 +455,39 @@ package ch.adolio.display.ui.inspector.panel
 					break;
 				case TouchPhase.MOVED:
 
-					// update dimensions
+					// update the grabbed edges
 					touch.getLocation(parent, _touchLocation);
 					Starling.current.stage.getScreenBounds(parent, _screenBounds);
-					width = Math.min(_widthAtGrab + Math.round(_touchLocation.x - _sideGrabOffset.x), _screenBounds.right - x);
-					height = Math.min(_heightAtGrab + Math.round(_touchLocation.y - _sideGrabOffset.y), _screenBounds.bottom - y);
+					resizeFrom(resizer, Math.round(_touchLocation.x - _resizeGrabLocation.x), Math.round(_touchLocation.y - _resizeGrabLocation.y));
 					break;
+			}
+		}
+
+		/** Resizes the panel from the edges of a resizer by a move since the grab, the opposite edges staying in place. */
+		private function resizeFrom(resizer:PanelResizer, moveX:Number, moveY:Number):void
+		{
+			var right:Number = _positionAtGrab.x + _widthAtGrab;
+			var bottom:Number = _positionAtGrab.y + _heightAtGrab;
+
+			// the size setters keep the minimum size: the left & top edges follow the size set
+			if (resizer.resizesLeft)
+			{
+				width = Math.min(_widthAtGrab - moveX, right - _screenBounds.left);
+				x = right - width;
+			}
+			else if (resizer.resizesRight)
+			{
+				width = Math.min(_widthAtGrab + moveX, _screenBounds.right - x);
+			}
+
+			if (resizer.resizesTop)
+			{
+				height = Math.min(_heightAtGrab - moveY, bottom - _screenBounds.top);
+				y = bottom - height;
+			}
+			else if (resizer.resizesBottom)
+			{
+				height = Math.min(_heightAtGrab + moveY, _screenBounds.bottom - y);
 			}
 		}
 
@@ -620,8 +676,7 @@ package ch.adolio.display.ui.inspector.panel
 			_headerBackground.width = _preferredWidth;
 			_footerBackground.width = _preferredWidth;
 
-			if (_sizeGrabber)
-				_sizeGrabber.x = _preferredWidth - _sizeGrabber.width;
+			placeResizers();
 
 			// update body
 			if (_body)
@@ -643,6 +698,7 @@ package ch.adolio.display.ui.inspector.panel
 			_preferredHeight = value;
 			_isHeightFromContent = false;
 			_footer.y = _preferredHeight - _footer.height;
+			placeResizers();
 
 			// update body
 			if (_body)
