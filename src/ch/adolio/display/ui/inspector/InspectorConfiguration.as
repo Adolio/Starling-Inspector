@@ -131,13 +131,13 @@ package ch.adolio.display.ui.inspector
 		//----------------------------------------------------------------------
 
 		/** Color of the overlay showing the bounds of the inspected display object. */
-		public static var INSPECTED_OBJECT_BOUNDS_BODY_COLOR:uint = 0x0000ff;
+		public static var INSPECTED_OBJECT_BOUNDS_BODY_COLOR:uint = 0xb67f00;
 
 		/** Alpha of the overlay showing the bounds of the inspected display object, from 0 to 1. */
 		public static var INSPECTED_OBJECT_BOUNDS_BODY_ALPHA:Number = 0.1;
 
 		/** Color of the border of the bounds overlay. */
-		public static var INSPECTED_OBJECT_BOUNDS_BORDER_COLOR:uint = 0x0000ff;
+		public static var INSPECTED_OBJECT_BOUNDS_BORDER_COLOR:uint = 0xb67f00;
 
 		/** Alpha of the border of the bounds overlay, from 0 to 1. */
 		public static var INSPECTED_OBJECT_BOUNDS_BORDER_ALPHA:Number = 0.5;
