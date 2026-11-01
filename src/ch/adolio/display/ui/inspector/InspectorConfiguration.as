@@ -28,7 +28,7 @@ package ch.adolio.display.ui.inspector
 		//----------------------------------------------------------------------
 
 		/** Version of the library. */
-		public static const VERSION:String = "0.1";
+		public static const VERSION:String = "1.0";
 
 		//----------------------------------------------------------------------
 		//-- Root layer

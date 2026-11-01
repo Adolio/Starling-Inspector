@@ -2,8 +2,6 @@
 
 The Starling Inspector is an AS3 library which will enable display list inspection of your [Starling Framework](https://github.com/Gamua/Starling-Framework) project. This project is relying on the Starling version of [Feathers UI](https://github.com/feathersui/feathersui-starling).
 
-👉 Beware: the project is currently in its early stage, you might encounter issues while using it.
-
 ![](demo/media/images/Starling-Inspector-Demo.png)
 
 ## ⭐ Key features

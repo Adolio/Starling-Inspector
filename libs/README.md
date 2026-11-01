@@ -1,6 +1,6 @@
 # Libraries
 
-Third-party libraries used by Starling Inspector, with their licences. Starling & Feathers UI are external libraries: they are not compiled in the library SWC, the application provides them.
+Third-party libraries used by Starling Inspector, with their licences. Starling, Feathers UI & AS3 Signals are external libraries: they are not compiled in the library SWC, the application provides them.
 
 | File | Library | Version | Copyright & licence |
 |------|---------|---------|---------------------|

@@ -1,5 +1,74 @@
 # Starling Inspector: Changelog
 
+## v1.0 (2026-11-01)
+
+- Project: Aligned on AIR SDK 33.1 or later (SWF version 44) & updated Starling to 2.8, with the versions & licences of the libraries documented
+- Project: Added a headless test project
+- Project: Removed the demo packaging & its signing certificate (the demo binary is no longer released, build it from the `demo` folder)
+- Documentation: Documented the public API & completed the README (usage, object inspector entries & metadata, lifecycle & ownership rules, build)
+- Inspector Panel: Replaced the size grabber of the footer by edge & corner resizers, extending the grabbed sides only, with their settings (`PANEL_RESIZER_*`, `PANEL_EDGE_RESIZER_*` & `PANEL_CORNER_RESIZER_*`), `PanelResizer.stateChanged` & its state accessors to show a custom cursor
+- Inspector Panel: Added a `dispose` parameter to `close` & the `disposesOnClose` accessor for the close button
+- Inspector Panel: Made the height follow the content until a height is set (`PANEL_DEFAULT_HEIGHT` is now `NaN` by default)
+- Inspector Panel: Added a refresh button in the header, optional through a new `isRefreshable` constructor parameter
+- Inspector Panel: Added the `isDisposed` & `staysInScreenBounds` accessors, and the `createEntries`, `registerToEvents` & `unregisterFromEvents` extension points
+- Inspector Panel: Removed the protected `_vLayout` field
+- Inspector Panel: Renamed `addSparatorEntry` to `addSeparatorEntry`, in `InspectorBody` too
+- Inspector Panel: Defined the ownership of the bodies: the default body is disposed once replaced, a body which is set stays owned by its creator
+- Inspector Panel: Fixed screen bounds, dragging & resizing in moved or scaled layers
+- Inspector Panel: Fixed touches elsewhere (other fingers, hovering mouse) driving the dragging & resizing
+- Inspector Panel: Fixed the width update of the header components
+- Inspector Tab Panel: Made the panel own its tab bodies: a body replaced with `replaceTabBody` is disposed, all of them are disposed with the panel
+- Inspector Tab Panel: Selected the first tab by default & added the `selectedTabIndex` accessor
+- Inspector Tab Panel: Made the height follow the tallest tab body
+- Inspector Tab Panel: Fixed the body height computation & an extra stage addition registration
+- Inspector Body: Added `sortEntriesAlphabetically`, regardless of the case
+- Inspector Body: Fixed removing & sorting entries of a body without entries container
+- Inspector Entries: Added the `isEnabled` accessors, the accessors to the underlying components, the `title` accessor & tool tips on the titles
+- Inspector Entries: Allowed dynamic entry heights (`ENTRY_PREFERRED_HEIGHT` is now `NaN` by default)
+- Inspector Entries: Removed the protected `_labelWidthRatio` field
+- Inspector Entries: Fixed read-only entries being editable: entries stay disabled without setter, even when enabled by the application
+- Check & Toggle Switch Inspector Entries: Typed `setIsSelected` as `Boolean`
+- Slider Inspector Entry: Added options choosing when values are applied (slider change & interaction end, text change, enter key, focus loss)
+- Slider Inspector Entry: Improved the value management to allow free edition from the text input & restricted it to number characters
+- Slider Inspector Entry: Fixed invalid texts & unedited rounded texts being applied to the object when committed
+- Slider Inspector Entry: Fixed the configuration panel accepting values which are not numbers & not applying clamped values
+- Color Inspector Entry: Changed typed colors to be applied once committed instead of at each keystroke, in any notation (`0x`, `#` or no prefix)
+- Color Inspector Entry: Fixed inexact color selector channels & an error when the entry height leaves no room for the preview
+- Picker List Inspector Entry: Fixed the selection after an items update & with object values
+- Object Reference Inspector Entry: Fixed the button not following the reference on refresh
+- Text Input Inspector Entries: Made them uneditable rather than disabled without setter & added a text getter
+- Label Inspector Entry: Allowed no title, to use the entire width for the value
+- Texture Inspector Entry: Added a preview panel opened by tapping the preview (`TexturePreviewPanel`), showing the texture information while hovered
+- Texture Inspector Entry: Added an optional button inspecting the texture, through a new `inspectRequestFunc` constructor parameter
+- Texture Inspector Entry: Fixed a GPU texture leak when no texture is set
+- Texture Smoothing Inspector Entry: Added the entry
+- Object Inspector Panel: Added the sorting of the entries, the methods without parameters as entries (`ignoredMethods` to leave some out) & the inspection of filter chains
+- Object Inspector Panel: Added the special treatment of rotation, angle & texture smoothing fields
+- Object Inspector Panel: Added texture inspection from texture entries, read-only ones included
+- Object Inspector Panel: Disabled the value clamping of guessed limits
+- Object Inspector Panel: Fixed guessed slider limits of negative, non-finite & extreme values
+- Object Inspector Panel: Fixed members which cannot be read or written breaking the inspection, & write-only accessors
+- Object Inspector Panel: Fixed the disposed singleton being reused & the lifecycle of the bounds overlay
+- Object Inspector Panel: Fixed `inspect` showing the singleton instead of the panel & the reset of the inspection on deselection or tree refresh
+- Object Inspector Panel: Fixed the inspection of display objects not added to the stage or not connected to the root layer
+- Object Inspector Panel: Fixed the back button height
+- Display List Inspector Panel: Added the `STYLE_NAME_TREE` setting
+- Display List Inspector Panel: Fixed the tree refresh by opening all the parents of the selected item
+- Display List Inspector Panel: Fixed a selection made before stage addition not being inspected
+- Asset Manager Texture Import Panel: Renamed from `AssetTextureImportPanel`
+- Asset Manager Texture Import Panel: Added the file importation (`importFile`) & the bitmap importation (`importBitmap`)
+- Asset Manager Texture Import Panel: Fixed importing a texture disposing an existing one of the same name (the importation is now refused), unhandled loading errors & disguised SWF files running their code
+- Asset Manager Textures Picker: Made the picker & import panels disposed by their close button
+- Asset Manager Textures Picker: Disabled the select button without selected texture & split the width equally between the buttons
+- Asset Manager Textures Picker: Fixed the elements overlapping at the first opening, keeping a row of textures visible at the smallest height
+- Asset Manager Texture List Item: Fixed the double tap validating twice, the theme's text format being changed & an error thrown without theme
+- Inspector Configuration: Added settings for the sizes & colors of the panels, entries, tab bar & texture items, all documented
+- Inspector Configuration: Added `disposeSharedPanels` to follow a configuration change
+- Inspector Configuration: Split `INSPECTED_OBJECT_BOUNDS_COLOR` into body & border colors & alphas
+- Inspector Configuration: Changed the default colors of the panels & of the bounds overlay
+- Inspection Utils: Added `formatNumber`, `fitTo`, `scaleToWidth` & `scaleToHeight`
+- Triangle Shape: Added the shape
+
 ## v0.1 (2023-10-28)
 
 - Initial version of the library

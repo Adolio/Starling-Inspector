@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <application xmlns="http://ns.adobe.com/air/application/33.1">
   <id>Starling-Inspector-Demo</id>
-  <versionLabel>0.1</versionLabel>
-  <versionNumber>0.1</versionNumber>
+  <versionLabel>1.0</versionLabel>
+  <versionNumber>1.0</versionNumber>
   <filename>Starling-Inspector-Demo</filename>
   <name>Starling-Inspector-Demo</name>
   <initialWindow>
